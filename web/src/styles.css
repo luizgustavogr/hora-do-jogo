@@ -210,7 +210,7 @@ input[aria-invalid='true'] { border-color: var(--danger); }
 
 @media (min-width: 46rem) {
   .hero > svg { left: 0; width: 100%; }
-  .hero .container { min-height: 28rem; justify-content: center; padding-block: 3rem; }
+  .hero .container { min-height: clamp(28rem, 33vw, 44rem); justify-content: center; padding-block: 3rem; }
   .left-light { display: inline; }
   .hero h1 { max-width: 9.5em; }
   .hero p { max-width: 24rem; }
