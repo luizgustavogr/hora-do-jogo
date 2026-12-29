@@ -86,7 +86,7 @@ it('reuses the idempotency key when the buyer retries', async () => {
   stubApi({
     ...courtRoutes,
     'POST /bookings': (init) => {
-      keys.push((init?.headers as Record<string, string>)['idempotency-key']);
+      keys.push((init!.headers as Record<string, string>)['idempotency-key']);
       return { status: 500, body: { error: { code: 'internal_error', message: 'Algo deu errado.' } } };
     },
   });

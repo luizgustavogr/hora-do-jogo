@@ -2,15 +2,25 @@
   "name": "quadras",
   "private": true,
   "type": "module",
-  "workspaces": ["api", "web"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
     "migrate": "npm run migrate -w api",
+    "lint": "oxlint --deny-warnings",
     "typecheck": "npm run typecheck --workspaces",
+    "security": "node scripts/security.mjs",
     "test": "npm run test --workspaces",
     "build": "npm run build --workspaces"
+  },
+  "devDependencies": {
+    "oxlint": "^1.100.0"
   }
 }

@@ -25,7 +25,7 @@ const listQuery = z.object({
 
 const simulationBody = z.object({ outcome: z.enum(['approve', 'decline', 'expire']) });
 
-const bookingView = ({ courtId: _, ...booking }: Booking) => booking;
+const bookingView = ({ courtId: _courtId, ...booking }: Booking) => booking;
 
 const paymentView = (payment: Payment | null) =>
   payment && {
