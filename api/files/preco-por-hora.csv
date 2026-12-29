@@ -1,0 +1,9 @@
+Item,Valor
+Custos pessoais por mês,4500
+Custos do trabalho por mês,800
+Reserva para férias e 13º por mês,900
+Impostos (%),8
+Horas vendáveis por mês,90
+,
+Total necessário por mês,=(B2+B3+B4)/(1-B5/100)
+Valor mínimo da hora,=B8/B6

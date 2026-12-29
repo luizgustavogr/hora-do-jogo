@@ -1,0 +1,13 @@
+Mês,Entradas,Saídas,Resultado,Saldo acumulado
+Janeiro,0,0,=B2-C2,=D2
+Fevereiro,0,0,=B3-C3,=E2+D3
+Março,0,0,=B4-C4,=E3+D4
+Abril,0,0,=B5-C5,=E4+D5
+Maio,0,0,=B6-C6,=E5+D6
+Junho,0,0,=B7-C7,=E6+D7
+Julho,0,0,=B8-C8,=E7+D8
+Agosto,0,0,=B9-C9,=E8+D9
+Setembro,0,0,=B10-C10,=E9+D10
+Outubro,0,0,=B11-C11,=E10+D11
+Novembro,0,0,=B12-C12,=E11+D12
+Dezembro,0,0,=B13-C13,=E12+D13
