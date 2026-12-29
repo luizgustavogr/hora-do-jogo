@@ -3,7 +3,7 @@ info:
   title: API do Hora do Jogo
   version: 1.0.0
   description: |
-    Reserva de quadras de futebol, futevôlei e beach tênis com pagamento por Pix em staging.
+    Reserva de quadras de futebol, futevôlei e tênis com pagamento por Pix em staging.
 
     As reservas pertencem ao navegador que as criou. A API identifica o comprador pelo cookie
     `buyer` (httpOnly), criado na primeira chamada a `/bookings`. Reservas de outro comprador respondem 404.
@@ -223,7 +223,7 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: { code: booking_closed, message: Esta reserva já foi encerrada. } }
   schemas:
-    CourtKind: { type: string, enum: [society, futsal, campo, futevolei, beach-tenis] }
+    CourtKind: { type: string, enum: [society, futsal, campo, futevolei, tenis] }
     Duration: { type: integer, enum: [60, 90, 120], default: 60, description: Minutos }
     BookingStatus: { type: string, enum: [pending, paid, cancelled, expired] }
     Court:
@@ -235,6 +235,7 @@ components:
         kind: { $ref: '#/components/schemas/CourtKind' }
         players: { type: string, description: Formação sugerida, example: 7 contra 7 }
         description: { type: string }
+        address: { type: string, description: Endereço fictício }
         priceCents: { type: integer, description: Preço de uma hora, example: 22000 }
         opensHour: { type: integer, example: 8 }
         closesHour: { type: integer, example: 23 }
@@ -243,6 +244,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         courtName: { type: string }
+        courtAddress: { type: string }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
         amountCents: { type: integer, example: 22000 }

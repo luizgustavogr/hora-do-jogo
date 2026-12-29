@@ -39,19 +39,20 @@ export function CourtPage() {
             </Link>
             <h1>{court.name}</h1>
             <p>{court.description}</p>
+            <address className="address">{court.address}</address>
             <dl>
               <div>
                 <dt>{KIND_LABEL[court.kind]}, sugestão</dt>
                 <dd>{court.players}</dd>
               </div>
               <div>
-                <dt>Funciona</dt>
+                <dt>Funciona das</dt>
                 <dd>
                   {court.opensHour}h às {court.closesHour}h
                 </dd>
               </div>
               <div>
-                <dt>Uma hora</dt>
+                <dt>Valor</dt>
                 <dd>{formatMoney(court.priceCents)}</dd>
               </div>
             </dl>

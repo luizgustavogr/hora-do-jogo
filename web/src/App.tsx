@@ -41,8 +41,7 @@ export function App() {
             path="*"
             element={
               <section className="container page empty">
-                <h1>Bola fora</h1>
-                <p>Esta página não existe.</p>
+                <h1>Página não encontrada</h1>
                 <Link to="/">Ver as quadras</Link>
               </section>
             }
@@ -52,7 +51,7 @@ export function App() {
       <footer className="site-footer">
         <div className="container">
           <strong>{BRAND}</strong>
-          <span>Projeto de demonstração. Nenhum pagamento é real.</span>
+          <span>Projeto de demonstração. Endereços fictícios e nenhum pagamento real.</span>
         </div>
       </footer>
     </>

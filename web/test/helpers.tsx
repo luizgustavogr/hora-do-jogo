@@ -33,6 +33,7 @@ export const court = {
   kind: 'futsal',
   players: '5 contra 5',
   description: 'Descrição',
+  address: 'Rua da Arquibancada, 45',
   priceCents: 15000,
   opensHour: 7,
   closesHour: 22,
@@ -42,6 +43,7 @@ export const bookingDetails = (bookingStatus: string, paymentStatus: string | nu
   booking: {
     id: 'b1',
     courtName: court.name,
+    courtAddress: court.address,
     startsAt: '2027-01-02T22:00:00.000Z',
     endsAt: '2027-01-02T23:30:00.000Z',
     amountCents: 15000,

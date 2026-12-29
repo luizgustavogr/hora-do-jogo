@@ -14,6 +14,7 @@ it.each([
   renderAt('/reservas/b1');
   expect(await screen.findByRole('heading', { name: title })).toBeVisible();
   expect(screen.getByText(action)).toBeVisible();
+  expect(screen.getByText('Rua da Arquibancada, 45')).toBeVisible();
 });
 
 it('moves to confirmed after the simulation', async () => {

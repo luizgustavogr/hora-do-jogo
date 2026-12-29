@@ -73,7 +73,7 @@ export const KIND_LABEL: Record<CourtKind, string> = {
   futsal: 'Futsal',
   campo: 'Campo',
   futevolei: 'Futevôlei',
-  'beach-tenis': 'Beach tênis',
+  tenis: 'Tênis',
 };
 
 export const BOOKING_LABEL: Record<BookingStatus, string> = {

@@ -1,4 +1,4 @@
-export type CourtKind = 'society' | 'futsal' | 'campo' | 'futevolei' | 'beach-tenis';
+export type CourtKind = 'society' | 'futsal' | 'campo' | 'futevolei' | 'tenis';
 
 export interface Court {
   id: string;
@@ -7,6 +7,7 @@ export interface Court {
   kind: CourtKind;
   players: string;
   description: string;
+  address: string;
   priceCents: number;
   opensHour: number;
   closesHour: number;
@@ -25,6 +26,7 @@ export type BookingStatus = 'pending' | 'paid' | 'cancelled' | 'expired';
 export interface Booking {
   id: string;
   courtName: string;
+  courtAddress: string;
   startsAt: string;
   endsAt: string;
   amountCents: number;

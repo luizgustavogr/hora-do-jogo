@@ -72,6 +72,7 @@ it('goes from a free slot to a confirmed booking', async () => {
 
   const { booking, payment } = await read(id);
   expect([booking.status, payment.status, payment.pixCode]).toEqual(['paid', 'approved', null]);
+  expect(booking.courtAddress).toBe('Rua do Apito, 120, Jardim da Várzea, São Paulo');
   // 19h in São Paulo is 22h UTC.
   expect([booking.startsAt, booking.endsAt]).toEqual([`${tomorrow}T22:00:00.000Z`, `${tomorrow}T23:00:00.000Z`]);
 });
@@ -324,7 +325,7 @@ it('limits writes per client', async () => {
 
 it('lists and filters the courts', async () => {
   expect((await buyer.get('/api/courts')).body.courts).toHaveLength(8);
-  expect((await buyer.get('/api/courts?kind=beach-tenis')).body.courts).toHaveLength(2);
+  expect((await buyer.get('/api/courts?kind=tenis')).body.courts).toHaveLength(2);
   await buyer.get('/api/courts?kind=x').expect(422);
   await buyer.get('/api/courts/nope').expect(404);
   await buyer.get('/api/courts/futsal-azul').expect(404); // retired

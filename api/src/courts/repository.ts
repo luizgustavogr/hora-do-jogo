@@ -11,9 +11,10 @@ export interface Court {
   id: string;
   slug: string;
   name: string;
-  kind: 'society' | 'futsal' | 'campo' | 'futevolei' | 'beach-tenis';
+  kind: 'society' | 'futsal' | 'campo' | 'futevolei' | 'tenis';
   players: string;
   description: string;
+  address: string;
   priceCents: number;
   opensHour: number;
   closesHour: number;
@@ -25,12 +26,13 @@ export interface Slot {
   status: 'free' | 'taken' | 'past';
 }
 
-const COLUMNS = `id, slug, name, kind, players, description, price_cents AS "priceCents",
+const COLUMNS = `id, slug, name, kind, players, description, address, price_cents AS "priceCents",
   opens_hour AS "opensHour", closes_hour AS "closesHour"`;
 
 export async function listCourts(db: Db, kind?: string): Promise<Court[]> {
   const { rows } = await db.query<Court>(
-    `SELECT ${COLUMNS} FROM courts WHERE active AND ($1::text IS NULL OR kind = $1) ORDER BY kind DESC, name`,
+    `SELECT ${COLUMNS} FROM courts WHERE active AND ($1::text IS NULL OR kind = $1) 
+     ORDER BY array_position(ARRAY['society', 'futsal', 'campo', 'futevolei', 'tenis'], kind), name`,
     [kind ?? null],
   );
   return rows;

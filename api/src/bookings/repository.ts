@@ -7,6 +7,7 @@ export interface Booking {
   id: string;
   courtId: string;
   courtName: string;
+  courtAddress: string;
   startsAt: Date;
   endsAt: Date;
   amountCents: number;
@@ -29,7 +30,8 @@ export interface NewBooking {
   holdMinutes: number;
 }
 
-const COLUMNS = `id, court_id AS "courtId", court_name AS "courtName", starts_at AS "startsAt",
+const COLUMNS = `id, court_id AS "courtId", court_name AS "courtName",
+  (SELECT address FROM courts WHERE courts.id = court_id) AS "courtAddress", starts_at AS "startsAt",
   ends_at AS "endsAt",
   amount_cents AS "amountCents", customer_name AS "customerName", customer_email AS "customerEmail",
   status, hold_until AS "holdUntil", created_at AS "createdAt"`;

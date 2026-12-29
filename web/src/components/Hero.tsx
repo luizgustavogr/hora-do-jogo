@@ -1,5 +1,3 @@
-import { BRAND } from '../brand';
-
 // A simple camera: x in metres from the centre of the goal, z in metres away from the viewer.
 const HORIZON = 200;
 const FOCAL = 600;
@@ -89,10 +87,10 @@ export function Hero() {
         </g>
       </svg>
       <div className="container">
-        <h1>Junte o time. A quadra a gente segura.</h1>
-        <p>Escolha o horário e pague com Pix. O {BRAND} guarda a quadra no seu nome enquanto o pagamento cai.</p>
+        <h1>Reserve sua quadra</h1>
+        <p>Escolha a quadra, o dia e o horário. O pagamento é por Pix.</p>
         <a className="button light" href="#quadras">
-          Escolher quadra
+          Ver quadras
         </a>
       </div>
     </section>

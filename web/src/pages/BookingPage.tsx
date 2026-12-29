@@ -13,7 +13,7 @@ type View = { tone: 'waiting' | 'success' | 'failure' | 'neutral'; title: string
 function describe({ booking, payment }: BookingDetails): View {
   switch (booking.status) {
     case 'paid':
-      return { tone: 'success', title: 'Quadra confirmada', text: 'Pagamento aprovado. É só chamar o time.' };
+      return { tone: 'success', title: 'Quadra confirmada', text: 'Pagamento aprovado.' };
     case 'cancelled':
       return {
         tone: 'neutral',
@@ -129,6 +129,10 @@ export function BookingPage() {
           <div>
             <dt>Quadra</dt>
             <dd>{booking.courtName}</dd>
+          </div>
+          <div>
+            <dt>Endereço</dt>
+            <dd>{booking.courtAddress}</dd>
           </div>
           <div>
             <dt>Quando</dt>

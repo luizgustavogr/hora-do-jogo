@@ -37,13 +37,27 @@ const FORMATIONS: Record<number, [x: number, y: number][]> = {
   ],
 };
 
+/** One player at the back and one at the net, clear of the lines. */
+const TENNIS_DOUBLES: [x: number, y: number][] = [
+  [42, 82],
+  [94, 48],
+];
+
 function Markings({ kind }: { kind: CourtKind }) {
-  if (kind === 'beach-tenis' || kind === 'futevolei') {
-    const inset = kind === 'beach-tenis' ? 28 : 20;
+  if (kind === 'tenis') {
     return (
       <>
-        <rect x="24" y={inset} width="192" height={130 - 2 * inset} />
-        <path className="net" d={`M120 ${inset - 9}V${139 - inset}`} />
+        <rect x="20" y="22" width="200" height="86" />
+        <path d="M20 33h200M20 97h200M66 33v64M174 33v64M66 65h108" />
+        <path className="net" d="M120 13v104" />
+      </>
+    );
+  }
+  if (kind === 'futevolei') {
+    return (
+      <>
+        <rect x="24" y="20" width="192" height="90" />
+        <path className="net" d="M120 11v108" />
       </>
     );
   }
@@ -70,7 +84,7 @@ function Markings({ kind }: { kind: CourtKind }) {
 /** Top view of the court with the suggested number of players, taken from a text like "7 contra 7". */
 export function Pitch({ kind, players }: { kind: CourtKind; players: string }) {
   const grass = kind === 'society' || kind === 'campo';
-  const team = FORMATIONS[parseInt(players, 10)] ?? [];
+  const team = kind === 'tenis' ? TENNIS_DOUBLES : (FORMATIONS[parseInt(players, 10)] ?? []);
   return (
     <svg className={`pitch ${kind}`} viewBox="0 0 240 130" aria-hidden="true">
       <rect className="surface" width="240" height="130" />
