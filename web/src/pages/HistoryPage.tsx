@@ -2,8 +2,18 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type BookingStatus } from '../api';
 import { ErrorBox, Loading } from '../components/Feedback';
-import { BOOKING_LABEL, formatMoney, formatSlot } from '../format';
+import { BOOKING_LABEL, dayAndMonth, formatMoney, formatSlot } from '../format';
 import { useLoad } from '../useLoad';
+
+function DateBlock({ iso }: { iso: string }) {
+  const { day, month } = dayAndMonth(iso);
+  return (
+    <span className="date-block" aria-hidden="true">
+      <strong>{day}</strong>
+      {month}
+    </span>
+  );
+}
 
 export function HistoryPage() {
   const [status, setStatus] = useState<BookingStatus | ''>('');
@@ -12,7 +22,7 @@ export function HistoryPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
-    <section>
+    <section className="container page">
       <div className="page-title">
         <h1>Minhas reservas</h1>
         <label>
@@ -47,8 +57,11 @@ export function HistoryPage() {
         <ul className="bookings">
           {data.bookings.map((booking) => (
             <li key={booking.id}>
-              <Link to={`/reservas/${booking.id}`}>{booking.courtName}</Link>
-              <span>{formatSlot(booking.startsAt, booking.endsAt)}</span>
+              <DateBlock iso={booking.startsAt} />
+              <div>
+                <Link to={`/reservas/${booking.id}`}>{booking.courtName}</Link>
+                <span>{formatSlot(booking.startsAt, booking.endsAt)}</span>
+              </div>
               <span>{formatMoney(booking.amountCents)}</span>
               <span className={`status ${booking.status}`}>{BOOKING_LABEL[booking.status]}</span>
             </li>

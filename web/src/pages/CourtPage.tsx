@@ -5,7 +5,7 @@ import { CheckoutForm } from '../components/CheckoutForm';
 import { ErrorBox, Loading } from '../components/Feedback';
 import { Pitch } from '../components/Pitch';
 import { SlotPicker } from '../components/SlotPicker';
-import { KIND_LABEL, nextDays } from '../format';
+import { formatMoney, KIND_LABEL, nextDays } from '../format';
 import { useLoad } from '../useLoad';
 
 export function CourtPage() {
@@ -19,46 +19,65 @@ export function CourtPage() {
 
   const current = agenda.data?.date === date && agenda.data.duration === duration;
 
-  if (error) return <ErrorBox message={error.message} onRetry={error.status === 404 ? undefined : retry} />;
+  if (error) {
+    return (
+      <div className="container page">
+        <ErrorBox message={error.message} onRetry={error.status === 404 ? undefined : retry} />
+      </div>
+    );
+  }
   if (!data) return <Loading />;
   const { court } = data;
 
   return (
     <>
-      <Link to="/" className="back">
-        ← Todas as quadras
-      </Link>
-      <div className="court">
-        <div>
-          <article className="court-info">
-            <Pitch kind={court.kind} />
-            <div>
-              <h1>{court.name}</h1>
-              <p>
-                {KIND_LABEL[court.kind]}. Sugestão: {court.players}
-              </p>
-              <p>{court.description}</p>
-            </div>
-          </article>
-          <SlotPicker
-            days={days}
-            date={date}
-            onDate={(next) => {
-              setDate(next);
-              setTime(null);
-            }}
-            duration={duration}
-            onDuration={(next) => {
-              setDuration(next);
-              setTime(null);
-            }}
-            slots={current ? agenda.data!.slots : null}
-            error={agenda.error?.message}
-            onRetry={agenda.retry}
-            time={time}
-            onTime={setTime}
-          />
+      <header className="court-header">
+        <div className="container">
+          <div>
+            <Link to="/" className="back">
+              Todas as quadras
+            </Link>
+            <h1>{court.name}</h1>
+            <p>{court.description}</p>
+            <dl>
+              <div>
+                <dt>{KIND_LABEL[court.kind]}, sugestão</dt>
+                <dd>{court.players}</dd>
+              </div>
+              <div>
+                <dt>Funciona</dt>
+                <dd>
+                  {court.opensHour}h às {court.closesHour}h
+                </dd>
+              </div>
+              <div>
+                <dt>Uma hora</dt>
+                <dd>{formatMoney(court.priceCents)}</dd>
+              </div>
+            </dl>
+          </div>
+          <Pitch kind={court.kind} players={court.players} />
         </div>
+      </header>
+      <div className="container page court">
+        <SlotPicker
+          days={days}
+          date={date}
+          onDate={(next) => {
+            setDate(next);
+            setTime(null);
+          }}
+          duration={duration}
+          onDuration={(next) => {
+            setDuration(next);
+            setTime(null);
+          }}
+          slots={current ? agenda.data!.slots : null}
+          error={agenda.error?.message}
+          onRetry={agenda.retry}
+          time={time}
+          onTime={setTime}
+        />
         <CheckoutForm
           court={court}
           day={days.find((day) => day.date === date)!}
