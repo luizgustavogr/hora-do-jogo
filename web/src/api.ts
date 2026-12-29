@@ -1,24 +1,33 @@
-export type Category = 'planilha' | 'documento' | 'checklist';
+export type CourtKind = 'society' | 'futsal' | 'campo';
 
-export interface Product {
+export interface Court {
   id: string;
   slug: string;
   name: string;
-  category: Category;
-  summary: string;
+  kind: CourtKind;
+  players: string;
   description: string;
   priceCents: number;
+  opensHour: number;
+  closesHour: number;
 }
 
-export type OrderStatus = 'pending' | 'paid' | 'cancelled';
+export interface Slot {
+  hour: number;
+  status: 'free' | 'taken' | 'past';
+}
 
-export interface Order {
+export type BookingStatus = 'pending' | 'paid' | 'cancelled' | 'expired';
+
+export interface Booking {
   id: string;
-  productName: string;
+  courtName: string;
+  startsAt: string;
   amountCents: number;
   customerName: string;
   customerEmail: string;
-  status: OrderStatus;
+  status: BookingStatus;
+  holdUntil: string;
   createdAt: string;
 }
 
@@ -29,13 +38,19 @@ export interface Payment {
   status: PaymentStatus;
   amountCents: number;
   pixCode: string | null;
-  expiresAt: string | null;
 }
 
-export interface OrderDetails {
-  order: Order;
+export interface BookingDetails {
+  booking: Booking;
   payment: Payment | null;
   simulationEnabled: boolean;
+}
+
+export interface NewBooking {
+  courtSlug: string;
+  date: string;
+  hour: number;
+  customer: { name: string; email: string };
 }
 
 export class ApiError extends Error {
@@ -60,36 +75,33 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError(0, 'offline', 'Sem conexão com a loja. Verifique sua internet.');
+    throw new ApiError(0, 'offline', 'Sem conexão. Verifique sua internet.');
   }
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) {
     throw new ApiError(
       response.status,
       data?.error?.code ?? 'unknown',
-      data?.error?.message ?? 'A loja não respondeu como esperado. Tente novamente.',
+      data?.error?.message ?? 'O servidor não respondeu como esperado. Tente novamente.',
     );
   }
   return data as T;
 }
 
 export const api = {
-  products: (category: Category | '', search: string) => {
-    const query = new URLSearchParams();
-    if (category) query.set('category', category);
-    if (search) query.set('search', search);
-    return request<{ products: Product[] }>(`/products?${query}`);
-  },
-  product: (slug: string) => request<{ product: Product }>(`/products/${encodeURIComponent(slug)}`),
-  createOrder: (key: string, productSlug: string, customer: { name: string; email: string }) =>
-    request<{ order: Order }>('/orders', { method: 'POST', key, body: { productSlug, customer } }),
-  orders: (page: number, status: OrderStatus | '') =>
-    request<{ orders: Order[]; page: number; pageSize: number; total: number }>(
-      `/orders?page=${page}${status && `&status=${status}`}`,
+  courts: (kind: CourtKind | '') => request<{ courts: Court[] }>(`/courts${kind && `?kind=${kind}`}`),
+  court: (slug: string) => request<{ court: Court }>(`/courts/${encodeURIComponent(slug)}`),
+  slots: (slug: string, date: string) =>
+    request<{ date: string; slots: Slot[] }>(`/courts/${encodeURIComponent(slug)}/slots?date=${date}`),
+  createBooking: (key: string, body: NewBooking) =>
+    request<{ booking: Booking }>('/bookings', { method: 'POST', key, body }),
+  bookings: (page: number, status: BookingStatus | '') =>
+    request<{ bookings: Booking[]; page: number; pageSize: number; total: number }>(
+      `/bookings?page=${page}${status && `&status=${status}`}`,
     ),
-  order: (id: string) => request<OrderDetails>(`/orders/${id}`),
-  startPayment: (id: string) => request<{ payment: Payment }>(`/orders/${id}/payments`, { method: 'POST' }),
-  cancelOrder: (id: string) => request<{ order: Order }>(`/orders/${id}/cancel`, { method: 'POST' }),
+  booking: (id: string) => request<BookingDetails>(`/bookings/${id}`),
+  startPayment: (id: string) => request<{ payment: Payment }>(`/bookings/${id}/payments`, { method: 'POST' }),
+  cancelBooking: (id: string) => request<{ booking: Booking }>(`/bookings/${id}/cancel`, { method: 'POST' }),
   simulate: (id: string, outcome: 'approve' | 'decline' | 'expire') =>
-    request<{ payment: Payment }>(`/orders/${id}/simulation`, { method: 'POST', body: { outcome } }),
+    request<{ payment: Payment }>(`/bookings/${id}/simulation`, { method: 'POST', body: { outcome } }),
 };

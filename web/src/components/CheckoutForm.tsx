@@ -1,15 +1,22 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, ApiError, type Product } from '../api';
+import { api, ApiError, type Court } from '../api';
 import { validateCustomer, type Customer, type CustomerErrors } from '../checkout';
-import { formatMoney } from '../format';
+import { formatMoney, type Day } from '../format';
 
 const FIELDS = [
   { name: 'name', label: 'Nome completo', type: 'text', autoComplete: 'name', maxLength: 120 },
   { name: 'email', label: 'E-mail', type: 'email', autoComplete: 'email', maxLength: 254 },
 ] as const;
 
-export function CheckoutForm({ product }: { product: Product }) {
+interface Props {
+  court: Court;
+  day: Day;
+  hour: number | null;
+  onSlotLost: () => void;
+}
+
+export function CheckoutForm({ court, day, hour, onSlotLost }: Props) {
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const attempt = useRef({ body: '', key: '' });
@@ -21,37 +28,49 @@ export function CheckoutForm({ product }: { product: Product }) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (sending) return;
+    setFailure('');
     const found = validateCustomer(customer);
     setErrors(found);
+    if (hour === null) {
+      setFailure('Escolha um horário antes de continuar.');
+      return;
+    }
     const firstInvalid = FIELDS.find((field) => found[field.name]);
     if (firstInvalid) {
       formRef.current?.querySelector<HTMLInputElement>(`#${firstInvalid.name}`)?.focus();
       return;
     }
 
-    // Retrying the same data reuses the key, so a lost reply does not create a second order.
-    const body = JSON.stringify(customer);
-    if (attempt.current.body !== body) attempt.current = { body, key: crypto.randomUUID() };
+    const body = {
+      courtSlug: court.slug,
+      date: day.date,
+      hour,
+      customer: { name: customer.name.trim(), email: customer.email.trim() },
+    };
+    // Retrying the same data reuses the key, so a lost reply does not make a second booking.
+    const fingerprint = JSON.stringify(body);
+    if (attempt.current.body !== fingerprint) attempt.current = { body: fingerprint, key: crypto.randomUUID() };
 
     setSending(true);
-    setFailure('');
     try {
-      const { order } = await api.createOrder(attempt.current.key, product.slug, {
-        name: customer.name.trim(),
-        email: customer.email.trim(),
-      });
-      // If the gateway is down the order page explains it and offers a retry.
-      await api.startPayment(order.id).catch(() => undefined);
-      navigate(`/pedidos/${order.id}`);
-    } catch (error) {
-      setFailure((error as ApiError).message);
+      const { booking } = await api.createBooking(attempt.current.key, body);
+      // If the gateway is down the booking page explains it and offers a retry.
+      await api.startPayment(booking.id).catch(() => undefined);
+      navigate(`/reservas/${booking.id}`);
+    } catch (reason) {
+      const error = reason as ApiError;
+      setFailure(error.message);
       setSending(false);
+      if (error.code === 'slot_taken' || error.code === 'slot_unavailable') onSlotLost();
     }
   }
 
   return (
     <form ref={formRef} className="checkout" onSubmit={submit} noValidate>
-      <h2>Comprar com Pix</h2>
+      <h2>Sua reserva</h2>
+      <p className="summary" aria-live="polite">
+        {hour === null ? 'Escolha um dia e um horário.' : `${day.label}, das ${hour}h às ${hour + 1}h`}
+      </p>
       {FIELDS.map((field) => (
         <div key={field.name} className="field">
           <label htmlFor={field.name}>{field.label}</label>
@@ -74,7 +93,7 @@ export function CheckoutForm({ product }: { product: Product }) {
       ))}
       <p className="total">
         <span>Total</span>
-        <strong>{formatMoney(product.priceCents)}</strong>
+        <strong>{formatMoney(court.priceCents)}</strong>
       </p>
       {failure && (
         <p className="field-error" role="alert">
@@ -82,7 +101,7 @@ export function CheckoutForm({ product }: { product: Product }) {
         </p>
       )}
       <button className="button" disabled={sending}>
-        {sending ? 'Gerando Pix…' : 'Gerar Pix'}
+        {sending ? 'Reservando…' : 'Reservar e gerar Pix'}
       </button>
     </form>
   );

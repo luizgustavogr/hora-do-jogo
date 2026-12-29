@@ -1,13 +1,11 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useState } from 'react';
-import type { Payment } from '../api';
 import { formatCountdown } from '../format';
 
-export function PixPanel({ payment }: { payment: Payment }) {
+export function PixPanel({ code, holdUntil }: { code: string; holdUntil: string }) {
   const [now, setNow] = useState(Date.now);
   const [copyLabel, setCopyLabel] = useState('Copiar código');
-  const code = payment.pixCode ?? '';
-  const left = new Date(payment.expiresAt ?? now).getTime() - now;
+  const left = new Date(holdUntil).getTime() - now;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -28,7 +26,13 @@ export function PixPanel({ payment }: { payment: Payment }) {
     <div className="pix">
       <QRCodeSVG value={code} size={176} marginSize={2} title="QR Code do Pix" />
       <div>
-        <p>{left > 0 ? <>Este Pix vence em <strong>{formatCountdown(left)}</strong>.</> : 'Prazo encerrado. Confirmando a situação…'}</p>
+        {left > 0 ? (
+          <p>
+            Horário guardado por mais <strong>{formatCountdown(left)}</strong>
+          </p>
+        ) : (
+          <p>Tempo encerrado. Confirmando a situação…</p>
+        )}
         <label htmlFor="pix-code">Pix copia e cola</label>
         <input id="pix-code" readOnly value={code} onFocus={(event) => event.target.select()} />
         <button type="button" className="button" onClick={copy} aria-live="polite">

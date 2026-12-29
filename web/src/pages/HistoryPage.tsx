@@ -1,31 +1,31 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, type OrderStatus } from '../api';
+import { api, type BookingStatus } from '../api';
 import { ErrorBox, Loading } from '../components/Feedback';
-import { formatDate, formatMoney, ORDER_LABEL } from '../format';
+import { BOOKING_LABEL, formatMoney, formatSlot } from '../format';
 import { useLoad } from '../useLoad';
 
 export function HistoryPage() {
-  const [status, setStatus] = useState<OrderStatus | ''>('');
+  const [status, setStatus] = useState<BookingStatus | ''>('');
   const [page, setPage] = useState(1);
-  const { data, error, retry } = useLoad(useCallback(() => api.orders(page, status), [page, status]));
+  const { data, error, retry } = useLoad(useCallback(() => api.bookings(page, status), [page, status]));
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return (
     <section>
       <div className="page-title">
-        <h1>Meus pedidos</h1>
+        <h1>Minhas reservas</h1>
         <label>
           Situação{' '}
           <select
             value={status}
             onChange={(event) => {
-              setStatus(event.target.value as OrderStatus | '');
+              setStatus(event.target.value as BookingStatus | '');
               setPage(1);
             }}
           >
             <option value="">Todas</option>
-            {Object.entries(ORDER_LABEL).map(([value, label]) => (
+            {Object.entries(BOOKING_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -33,24 +33,24 @@ export function HistoryPage() {
           </select>
         </label>
       </div>
-      <p className="note">Os pedidos ficam ligados a este navegador. Se você limpar os cookies, eles somem daqui.</p>
+      <p className="note">As reservas ficam ligadas a este navegador. Se você limpar os cookies, elas somem daqui.</p>
 
       {error ? (
         <ErrorBox message={error.message} onRetry={retry} />
       ) : !data ? (
         <Loading />
-      ) : data.orders.length === 0 ? (
+      ) : data.bookings.length === 0 ? (
         <p className="empty">
-          Nenhum pedido por aqui. <Link to="/">Ver os modelos</Link>
+          Nenhuma reserva por aqui. <Link to="/">Ver as quadras</Link>
         </p>
       ) : (
-        <ul className="orders">
-          {data.orders.map((order) => (
-            <li key={order.id}>
-              <Link to={`/pedidos/${order.id}`}>{order.productName}</Link>
-              <span>{formatDate(order.createdAt)}</span>
-              <span>{formatMoney(order.amountCents)}</span>
-              <span className={`status ${order.status}`}>{ORDER_LABEL[order.status]}</span>
+        <ul className="bookings">
+          {data.bookings.map((booking) => (
+            <li key={booking.id}>
+              <Link to={`/reservas/${booking.id}`}>{booking.courtName}</Link>
+              <span>{formatSlot(booking.startsAt)}</span>
+              <span>{formatMoney(booking.amountCents)}</span>
+              <span className={`status ${booking.status}`}>{BOOKING_LABEL[booking.status]}</span>
             </li>
           ))}
         </ul>

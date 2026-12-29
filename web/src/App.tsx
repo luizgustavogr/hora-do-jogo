@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { CatalogPage } from './pages/CatalogPage';
+import { BRAND } from './brand';
+import { BookingPage } from './pages/BookingPage';
+import { CourtPage } from './pages/CourtPage';
 import { HistoryPage } from './pages/HistoryPage';
-import { OrderPage } from './pages/OrderPage';
-import { ProductPage } from './pages/ProductPage';
+import { HomePage } from './pages/HomePage';
 
 export function App() {
   const { pathname } = useLocation();
@@ -19,29 +20,30 @@ export function App() {
       <header className="site-header">
         <div className="container">
           <Link to="/" className="brand">
-            <img src="/icon.svg" alt="" width="28" height="28" />
-            Gaveta
+            <img src="/icon.svg" alt="" width="30" height="30" />
+            {BRAND}
           </Link>
           <nav aria-label="Principal">
             <NavLink to="/" end>
-              Modelos
+              Quadras
             </NavLink>
-            <NavLink to="/pedidos">Meus pedidos</NavLink>
+            <NavLink to="/reservas">Minhas reservas</NavLink>
           </nav>
         </div>
       </header>
       <main id="content" className="container">
         <Routes>
-          <Route path="/" element={<CatalogPage />} />
-          <Route path="/modelos/:slug" element={<ProductPage />} />
-          <Route path="/pedidos" element={<HistoryPage />} />
-          <Route path="/pedidos/:id" element={<OrderPage key={pathname} />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/quadras/:slug" element={<CourtPage key={pathname} />} />
+          <Route path="/reservas" element={<HistoryPage />} />
+          <Route path="/reservas/:id" element={<BookingPage key={pathname} />} />
           <Route
             path="*"
             element={
               <section className="empty">
-                <h1>Esta gaveta está vazia</h1>
-                <Link to="/">Ver os modelos</Link>
+                <h1>Bola fora</h1>
+                <p>Esta página não existe.</p>
+                <Link to="/">Ver as quadras</Link>
               </section>
             }
           />
