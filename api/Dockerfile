@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY api/package.json api/
@@ -7,7 +7,7 @@ RUN npm ci -w api --ignore-scripts
 COPY api api
 RUN npm run build -w api && npm prune -w api --omit=dev --ignore-scripts
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 WORKDIR /app/api
 COPY --from=build /app/node_modules /app/node_modules
