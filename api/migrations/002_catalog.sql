@@ -9,7 +9,7 @@ INSERT INTO products (slug, name, category, summary, description, price_cents, f
  3490, 'fluxo-de-caixa.csv'),
 ('proposta-comercial', 'Proposta comercial', 'documento',
  'Modelo com escopo, prazo, preço e o que não está incluso.',
- 'Estrutura de proposta para serviços fechados por projeto. Traz a seção "fora do escopo", que costuma evitar a maior parte das discussões depois. Arquivo Markdown, fácil de colar no Google Docs ou no Notion.',
+ 'Estrutura de proposta para serviços fechados por projeto. Traz a seção "O que não está incluso", que costuma evitar a maior parte das discussões depois. Arquivo Markdown, fácil de colar no Google Docs ou no Notion.',
  1990, 'proposta-comercial.md'),
 ('carta-de-cobranca', 'Três e-mails de cobrança', 'documento',
  'Do lembrete educado ao aviso de suspensão.',
