@@ -60,7 +60,6 @@ it('goes from a free slot to a confirmed booking', async () => {
   const id = await bookingWithPix(19);
   expect(gateway.created[0]).toMatchObject({ amountCents: 22000 });
   expect(await slotStatus(19)).toBe('taken');
-  await buyer.get(`/api/bookings/${id}/calendar`).expect(403);
 
   await simulate(id, 'approve').expect(200);
 
@@ -68,8 +67,6 @@ it('goes from a free slot to a confirmed booking', async () => {
   expect([booking.status, payment.status, payment.pixCode]).toEqual(['paid', 'approved', null]);
   // 19h in São Paulo is 22h UTC.
   expect(booking.startsAt).toBe(`${tomorrow}T22:00:00.000Z`);
-  const invite = await buyer.get(`/api/bookings/${id}/calendar`).expect(200);
-  expect(invite.text).toContain(`DTSTART:${tomorrow.replaceAll('-', '')}T220000Z`);
 });
 
 it('gives the slot to only one of several simultaneous buyers', async () => {
@@ -83,7 +80,7 @@ it('gives the slot to only one of several simultaneous buyers', async () => {
 
 it('allows the same hour on another court', async () => {
   await newBooking(20);
-  await book({ ...slotAt(20), courtSlug: 'futsal-azul' }).expect(201);
+  await book({ ...slotAt(20), courtSlug: 'futsal-ginasio' }).expect(201);
 });
 
 it('takes the price from the court, not from the request', async () => {
@@ -277,9 +274,10 @@ it('limits writes per client', async () => {
 });
 
 it('lists and filters the courts', async () => {
-  expect((await buyer.get('/api/courts')).body.courts).toHaveLength(5);
-  expect((await buyer.get('/api/courts?kind=futsal')).body.courts).toHaveLength(2);
+  expect((await buyer.get('/api/courts')).body.courts).toHaveLength(8);
+  expect((await buyer.get('/api/courts?kind=beach-tenis')).body.courts).toHaveLength(2);
   await buyer.get('/api/courts?kind=x').expect(422);
   await buyer.get('/api/courts/nope').expect(404);
+  await buyer.get('/api/courts/futsal-azul').expect(404); // retired
   await buyer.get('/api/courts/campo-grande/slots?date=2020-01-01').expect(422);
 });

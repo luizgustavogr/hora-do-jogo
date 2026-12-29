@@ -1,4 +1,4 @@
-export type CourtKind = 'society' | 'futsal' | 'campo';
+export type CourtKind = 'society' | 'futsal' | 'campo' | 'futevolei' | 'beach-tenis';
 
 export interface Court {
   id: string;

@@ -8,7 +8,7 @@ export interface Court {
   id: string;
   slug: string;
   name: string;
-  kind: 'society' | 'futsal' | 'campo';
+  kind: 'society' | 'futsal' | 'campo' | 'futevolei' | 'beach-tenis';
   players: string;
   description: string;
   priceCents: number;

@@ -1,6 +1,6 @@
 # Hora do Jogo
 
-Reserva de quadras de futebol com pagamento por Pix. A pessoa escolhe a quadra, o dia e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
+Reserva de quadras de futebol, futevôlei e beach tênis com pagamento por Pix. A pessoa escolhe a quadra, o dia e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
 
 Projeto feito para o desafio técnico de Desenvolvedor Fullstack Pleno. O objetivo é mostrar um checkout completo em que duas pessoas nunca ficam com o mesmo horário e nenhuma reserva é confirmada sem o backend confirmar o pagamento.
 
@@ -82,7 +82,7 @@ Gateway: **Juntos Se Faz, em staging**.
 1. A web cria a reserva (`POST /api/bookings`), que já bloqueia o horário. O preço vem do banco, nunca do navegador.
 2. A web pede o Pix (`POST /api/bookings/:id/payments`). A API registra a tentativa, chama a gateway e confere se valor e referência voltaram iguais.
 3. A tela da reserva consulta a API a cada 4 segundos. A API consulta a gateway no máximo a cada 10 segundos por pagamento, porque o limite dela é de 120 requisições por minuto.
-4. Com o pagamento aprovado, a reserva vira `paid` na mesma transação e o convite para a agenda é liberado.
+4. Com o pagamento aprovado, a reserva vira `paid` na mesma transação.
 
 ```
 pagamento:  creating ─> pending ─> approved | declined | cancelled | expired
@@ -148,7 +148,6 @@ A referência completa está em `/api/docs` e em [api/openapi.yaml](api/openapi.
 | `POST /api/bookings/:id/payments` | Gera o Pix |
 | `POST /api/bookings/:id/cancel` | Cancela a reserva |
 | `POST /api/bookings/:id/simulation` | Simula o resultado (staging) |
-| `GET /api/bookings/:id/calendar` | Convite da reserva paga |
 
 ```bash
 # use uma data dentro dos próximos 14 dias

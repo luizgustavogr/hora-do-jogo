@@ -32,7 +32,7 @@ export function CourtPage() {
             <div>
               <h1>{court.name}</h1>
               <p>
-                {KIND_LABEL[court.kind]}, {court.players}
+                {KIND_LABEL[court.kind]}. Sugestão: {court.players}
               </p>
               <p>{court.description}</p>
             </div>

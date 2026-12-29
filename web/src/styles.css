@@ -56,7 +56,11 @@ input[aria-invalid='true'] { border-color: var(--danger); }
 .pitch .surface { fill: #2f9e5b; }
 .pitch .stripe { fill: #ffffff14; }
 .pitch .lines { fill: none; stroke: #fff; stroke-width: 2; }
-.pitch.futsal .surface { fill: #2470b8; }
+.pitch.futsal .surface { fill: #b8703a; }
+.pitch.beach-tenis .surface, .pitch.futevolei .surface { fill: #ecd29b; }
+.pitch.beach-tenis .lines { stroke: #1f5fa8; }
+.pitch.futevolei .lines { stroke: #b8402a; }
+.pitch .net { stroke: var(--ink); stroke-width: 3; stroke-dasharray: 3 2; }
 .pitch.campo .surface { fill: #1d7a43; }
 
 .courts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
