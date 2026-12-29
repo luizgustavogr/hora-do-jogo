@@ -2,7 +2,7 @@ import type { GatewayAction, GatewayStatus, PaymentGateway } from '../src/paymen
 import { GatewayError } from '../src/payments/gateway.js';
 
 export const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? 'postgres://gaveta:gaveta@localhost:5434/gaveta_test';
+  process.env.TEST_DATABASE_URL ?? 'postgres://quadras:quadras@localhost:5434/quadras_test';
 
 const RESULT: Record<GatewayAction, GatewayStatus> = {
   approve: 'approved',

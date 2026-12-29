@@ -1,5 +1,5 @@
 {
-  "name": "gaveta",
+  "name": "quadras",
   "private": true,
   "type": "module",
   "workspaces": ["api", "web"],

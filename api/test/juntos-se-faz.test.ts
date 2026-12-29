@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { JuntosSeFazGateway } from '../src/payments/juntos-se-faz.js';
 
 const gateway = new JuntosSeFazGateway({ baseUrl: 'https://gateway.test/v1', token: 'secret-token', timeoutMs: 50 });
-const charge = { reference: 'ref-1', amountCents: 3990, description: 'Planilha' };
+const charge = { reference: 'ref-1', amountCents: 3990, description: 'Society coberta' };
 
 function reply(status: number, body: unknown) {
   const mock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify(body), { status }));

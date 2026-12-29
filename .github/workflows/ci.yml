@@ -15,11 +15,11 @@ jobs:
       db:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: gaveta
-          POSTGRES_PASSWORD: gaveta
+          POSTGRES_USER: quadras
+          POSTGRES_PASSWORD: quadras
         ports: ["5434:5432"]
         options: >-
-          --health-cmd "pg_isready -U gaveta"
+          --health-cmd "pg_isready -U quadras"
           --health-interval 3s
           --health-retries 20
     steps:

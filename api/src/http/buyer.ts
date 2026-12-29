@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { RequestHandler } from 'express';
 
-const COOKIE = 'gaveta_buyer';
+const COOKIE = 'buyer';
 const ONE_YEAR = 365 * 24 * 60 * 60 * 1000;
 
 declare global {
@@ -13,8 +13,8 @@ declare global {
 }
 
 /**
- * There is no login. Each browser gets a random secret in an httpOnly cookie, and orders are
- * tied to its hash, so knowing an order id is not enough to read the order.
+ * There is no login. Each browser gets a random secret in an httpOnly cookie, and bookings are
+ * tied to its hash, so knowing a booking id is not enough to read the booking.
  */
 export function identifyBuyer(secure: boolean): RequestHandler {
   return (req, res, next) => {

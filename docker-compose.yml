@@ -1,16 +1,18 @@
+name: quadras
+
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: gaveta
-      POSTGRES_PASSWORD: gaveta
-      POSTGRES_DB: gaveta
+      POSTGRES_USER: quadras
+      POSTGRES_PASSWORD: quadras
+      POSTGRES_DB: quadras
     ports:
       - "127.0.0.1:5434:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gaveta"]
+      test: ["CMD-SHELL", "pg_isready -U quadras"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -21,7 +23,7 @@ services:
       dockerfile: api/Dockerfile
     env_file: .env
     environment:
-      DATABASE_URL: postgres://gaveta:gaveta@db:5432/gaveta
+      DATABASE_URL: postgres://quadras:quadras@db:5432/quadras
       PORT: 3333
       TRUST_PROXY: 1
     depends_on:

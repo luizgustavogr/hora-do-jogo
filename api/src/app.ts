@@ -7,13 +7,13 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
 import { parse } from 'yaml';
+import { bookingRoutes } from './bookings/routes.js';
+import { courtRoutes } from './courts/routes.js';
 import type { Db } from './db/pool.js';
 import { AppError } from './errors.js';
 import { identifyBuyer } from './http/buyer.js';
 import { errorHandler, routeNotFound } from './http/errors.js';
-import { orderRoutes } from './orders/routes.js';
 import type { PaymentService } from './payments/service.js';
-import { productRoutes } from './products/routes.js';
 
 const OPENAPI_FILE = new URL('../openapi.yaml', import.meta.url);
 
@@ -22,6 +22,7 @@ interface Dependencies {
   payments: PaymentService;
   log: Logger;
   simulationEnabled: boolean;
+  holdMinutes: number;
   cookieSecure?: boolean;
   trustProxy?: number;
   writesPerMinute?: number;
@@ -51,14 +52,14 @@ export function createApp(deps: Dependencies) {
   });
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(parse(readFileSync(OPENAPI_FILE, 'utf8'))));
 
-  app.use('/api/products', productRoutes(deps.db));
+  app.use('/api/courts', courtRoutes(deps.db));
   app.use(
-    '/api/orders',
+    '/api/bookings',
     limitWrites(deps.writesPerMinute ?? 30),
     express.json({ limit: '10kb' }),
     cookieParser(),
     identifyBuyer(deps.cookieSecure ?? false),
-    orderRoutes(deps.db, deps.payments, deps.simulationEnabled),
+    bookingRoutes(deps.db, deps.payments, deps),
   );
 
   app.use(routeNotFound);

@@ -14,7 +14,6 @@ COPY --from=build /app/node_modules /app/node_modules
 COPY --from=build /app/api/package.json /app/api/openapi.yaml ./
 COPY --from=build /app/api/dist dist
 COPY --from=build /app/api/migrations migrations
-COPY --from=build /app/api/files files
 USER node
 EXPOSE 3333
 CMD ["node", "dist/server.js"]

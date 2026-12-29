@@ -11,7 +11,7 @@ const schema = z.object({
   GATEWAY_BASE_URL: z.url(),
   GATEWAY_TOKEN: z.string().min(1, 'set the staging token in .env'),
   GATEWAY_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
-  PIX_TTL_MINUTES: z.coerce.number().positive().default(15),
+  HOLD_MINUTES: z.coerce.number().positive().default(15),
   PAYMENT_SIMULATION_ENABLED: flag.default(false),
 });
 

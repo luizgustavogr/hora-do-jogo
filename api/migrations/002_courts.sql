@@ -1,0 +1,16 @@
+INSERT INTO courts (slug, name, kind, players, description, price_cents, opens_hour, closes_hour) VALUES
+('society-coberta', 'Society coberta', 'society', '7 contra 7',
+ 'Grama sintética com cobertura e iluminação de LED. Chove lá fora, o jogo continua. Coletes e bola inclusos.',
+ 22000, 8, 23),
+('society-aberta', 'Society aberta', 'society', '7 contra 7',
+ 'Grama sintética ao ar livre, com refletores para jogar à noite. Coletes e bola inclusos.',
+ 17000, 8, 23),
+('futsal-azul', 'Futsal azul', 'futsal', '5 contra 5',
+ 'Ginásio com piso emborrachado e placar eletrônico. Use tênis de sola lisa. Bola inclusa.',
+ 13000, 7, 23),
+('futsal-de-taco', 'Futsal de taco', 'futsal', '5 contra 5',
+ 'Piso de madeira, arquibancada pequena e vestiário ao lado. Use tênis de sola clara. Bola inclusa.',
+ 15000, 7, 22),
+('campo-grande', 'Campo grande', 'campo', '11 contra 11',
+ 'Grama natural em medida oficial. Fecha no fim da tarde para o gramado descansar. Traga a sua bola.',
+ 38000, 8, 18);

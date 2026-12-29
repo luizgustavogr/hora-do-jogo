@@ -21,16 +21,14 @@ const gateway = new JuntosSeFazGateway({
   token: env.GATEWAY_TOKEN,
   timeoutMs: env.GATEWAY_TIMEOUT_MS,
 });
-const payments = new PaymentService(db, gateway, log, {
-  pixTtlMinutes: env.PIX_TTL_MINUTES,
-  queryIntervalSeconds: 10,
-});
+const payments = new PaymentService(db, gateway, log, { queryIntervalSeconds: 10 });
 
 const app = createApp({
   db,
   payments,
   log,
   simulationEnabled: env.PAYMENT_SIMULATION_ENABLED,
+  holdMinutes: env.HOLD_MINUTES,
   cookieSecure: env.COOKIE_SECURE,
   trustProxy: env.TRUST_PROXY,
 });
