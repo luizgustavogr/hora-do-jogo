@@ -14,7 +14,14 @@ const customer = { name: 'Ana Souza', email: 'ana@example.com' };
 const localDate = (daysFromNow: number) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(Date.now() + daysFromNow * 86_400_000);
 const tomorrow = localDate(1);
-const slotAt = (hour: number) => ({ courtSlug: 'society-coberta', date: tomorrow, hour, customer });
+const at = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+const slotAt = (hour: number) => ({
+  courtSlug: 'society-coberta',
+  date: tomorrow,
+  time: at(hour),
+  duration: 60,
+  customer,
+});
 
 let gateway: FakeGateway;
 let payments: PaymentService;
@@ -52,7 +59,7 @@ const endHold = (id: string) =>
   db.query("UPDATE bookings SET hold_until = now() - interval '1 second' WHERE id = $1", [id]);
 const slotStatus = async (hour: number) => {
   const { body } = await buyer.get('/api/courts/society-coberta/slots').query({ date: tomorrow }).expect(200);
-  return body.slots.find((slot: { hour: number }) => slot.hour === hour).status;
+  return body.slots.find((slot: { time: string }) => slot.time === at(hour)).status;
 };
 
 it('goes from a free slot to a confirmed booking', async () => {
@@ -66,7 +73,7 @@ it('goes from a free slot to a confirmed booking', async () => {
   const { booking, payment } = await read(id);
   expect([booking.status, payment.status, payment.pixCode]).toEqual(['paid', 'approved', null]);
   // 19h in São Paulo is 22h UTC.
-  expect(booking.startsAt).toBe(`${tomorrow}T22:00:00.000Z`);
+  expect([booking.startsAt, booking.endsAt]).toEqual([`${tomorrow}T22:00:00.000Z`, `${tomorrow}T23:00:00.000Z`]);
 });
 
 it('gives the slot to only one of several simultaneous buyers', async () => {
@@ -76,6 +83,46 @@ it('gives the slot to only one of several simultaneous buyers', async () => {
   const codes = replies.map((r) => r.status).sort();
   expect(codes).toEqual([201, 409, 409, 409, 409, 409, 409, 409]);
   expect(replies.find((r) => r.status === 409)!.body.error.code).toBe('slot_taken');
+});
+
+it('charges by the length of the booking', async () => {
+  const long = await book({ ...slotAt(8), duration: 90 }).expect(201);
+  expect(long.body.booking.amountCents).toBe(33000);
+  const longer = await book({ ...slotAt(12), duration: 120 }).expect(201);
+  expect(longer.body.booking.amountCents).toBe(44000);
+});
+
+it('refuses overlapping bookings and accepts back-to-back ones', async () => {
+  await book({ ...slotAt(19), duration: 90 }).expect(201); // 19h to 20h30
+  await book(slotAt(20)).expect(409);
+  await book({ ...slotAt(18), duration: 90 }).expect(409);
+  await book(slotAt(18)).expect(201);
+  await book({ ...slotAt(20), time: '20:30' }).expect(201);
+});
+
+it('offers only the starts where the chosen length fits', async () => {
+  await book(slotAt(19)).expect(201);
+  const slots = async (duration: number) =>
+    (await buyer.get('/api/courts/society-coberta/slots').query({ date: tomorrow, duration }).expect(200)).body.slots;
+  const status = (list: { time: string; status: string }[], time: string) => list.find((s) => s.time === time)?.status;
+
+  const short = await slots(60);
+  expect([status(short, '18:00'), status(short, '18:30'), status(short, '20:00')]).toEqual(['free', 'taken', 'free']);
+  const long = await slots(120);
+  expect([status(long, '17:00'), status(long, '17:30'), status(long, '20:00')]).toEqual(['free', 'taken', 'free']);
+  expect([short.at(-1).time, long.at(-1).time]).toEqual(['22:00', '21:00']);
+});
+
+it.each([{ duration: 30 }, { duration: 150 }, { time: '19:15' }])('refuses %o', async (change) => {
+  await book({ ...slotAt(10), ...change }).expect(422);
+});
+
+it('gives overlapping times to only one of several simultaneous buyers', async () => {
+  const starts = ['19:00', '19:30', '20:00', '20:30'];
+  const replies = await Promise.all(
+    starts.map((time) => book({ ...slotAt(19), time, duration: 120 }, randomUUID(), request.agent(app))),
+  );
+  expect(replies.map((r) => r.status).sort()).toEqual([201, 409, 409, 409]);
 });
 
 it('allows the same hour on another court', async () => {
@@ -91,7 +138,8 @@ it('takes the price from the court, not from the request', async () => {
 it.each([
   ['a past day', { date: localDate(-1) }],
   ['a day beyond the window', { date: localDate(14) }],
-  ['an hour when the court is closed', { hour: 23 }],
+  ['a booking that would end after closing time', { time: '22:00', duration: 90 }],
+  ['an hour when the court is closed', { time: '23:00' }],
 ])('refuses %s', async (_case, change) => {
   const res = await book({ ...slotAt(10), ...change });
   expect([res.status, res.body.error.code]).toEqual([422, 'slot_unavailable']);
@@ -121,6 +169,7 @@ it('creates one booking when the same request is sent several times', async () =
   expect(replies.filter((r) => r.status === 201)).toHaveLength(1);
 
   await book(slotAt(17), key).expect(409);
+  await book({ ...slotAt(18), duration: 90 }, key).expect(409);
 });
 
 it('opens a single charge when the buyer clicks twice', async () => {

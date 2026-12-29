@@ -45,9 +45,9 @@ main.container { padding-block: 2rem 4rem; min-height: 75vh; }
 
 .intro { max-width: 42rem; display: grid; gap: 0.75rem; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 2rem 1.5rem; }
-.filters button, .days button, .hours button { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.filters button, .days button, .durations button, .hours button { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
 .filters button { padding: 0.5rem 0.9rem; }
-.filters button[aria-pressed='true'], .days button[aria-pressed='true'], .hours button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filters button[aria-pressed='true'], .days button[aria-pressed='true'], .durations button[aria-pressed='true'], .hours button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 input, select { padding: 0.6rem 0.75rem; border: 1px solid #82938a; border-radius: 4px; background: var(--paper); }
 input[aria-invalid='true'] { border-color: var(--danger); }
@@ -80,6 +80,8 @@ input[aria-invalid='true'] { border-color: var(--danger); }
 .days button { display: grid; justify-items: center; padding: 0.45rem 0; line-height: 1.25; }
 .days span { font-size: 0.85rem; }
 .days strong { font-size: 1.2rem; }
+.durations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.durations button { padding-block: 0.6rem; font-weight: 600; }
 .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 0.4rem; }
 .hours button { padding-block: 0.6rem; font-weight: 600; }
 .hours button:disabled { border-style: dashed; background: transparent; font-weight: 400; text-decoration: line-through; }

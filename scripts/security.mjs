@@ -40,17 +40,18 @@ function send(method, path, { body, headers } = {}) {
 }
 
 const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(Date.now() + 5 * 86_400_000);
-const freeHours = (await send('GET', `/api/courts/society-aberta/slots?date=${date}`)).json.slots
+const freeTimes = (await send('GET', `/api/courts/society-aberta/slots?date=${date}`)).json.slots
   .filter((slot) => slot.status === 'free')
-  .map((slot) => slot.hour);
+  .map((slot) => slot.time);
 
-const book = (hour, extra = {}, headers = {}) =>
+const book = (time, extra = {}, headers = {}) =>
   send('POST', '/api/bookings', {
     headers: { 'idempotency-key': randomUUID(), ...headers },
     body: {
       courtSlug: 'society-aberta',
       date,
-      hour,
+      time,
+      duration: 60,
       customer: { name: 'Security Test', email: 'security@example.com' },
       ...extra,
     },
@@ -76,20 +77,20 @@ async function serverFiles() {
 }
 
 async function oneSlotManyBuyers() {
-  const answers = await Promise.all(Array.from({ length: 12 }, () => book(freeHours[0])));
+  const answers = await Promise.all(Array.from({ length: 12 }, () => book(freeTimes[0])));
   const statuses = answers.map((a) => a.status);
   check('12 buyers, one slot, one booking', statuses.filter((s) => s === 201).length === 1, statuses);
   check('the others are told it is taken', statuses.filter((s) => s === 409).length === 11, statuses);
 }
 
 async function hostileInput() {
-  const injection = await book(freeHours[1], {
+  const injection = await book(freeTimes[4], {
     amountCents: 1,
     customer: { name: "'); DROP TABLE bookings;--", email: 'security@example.com' },
   });
   check('SQL in the name is just a name', injection.status === 201, injection.text);
   check('the price sent by the buyer is ignored', injection.json?.booking?.amountCents === 17000, injection.text);
-  const huge = await book(freeHours[2], { customer: { name: 'a'.repeat(20_000), email: 'a@example.com' } });
+  const huge = await book(freeTimes[8], { customer: { name: 'a'.repeat(20_000), email: 'a@example.com' } });
   check('a giant body is refused', huge.status === 413, huge.status);
   return injection;
 }

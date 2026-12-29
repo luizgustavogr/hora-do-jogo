@@ -12,8 +12,11 @@ export interface Court {
   closesHour: number;
 }
 
+export type Duration = 60 | 90 | 120;
+
 export interface Slot {
-  hour: number;
+  /** Such as "19:30". */
+  time: string;
   status: 'free' | 'taken' | 'past';
 }
 
@@ -23,6 +26,7 @@ export interface Booking {
   id: string;
   courtName: string;
   startsAt: string;
+  endsAt: string;
   amountCents: number;
   customerName: string;
   customerEmail: string;
@@ -49,7 +53,8 @@ export interface BookingDetails {
 export interface NewBooking {
   courtSlug: string;
   date: string;
-  hour: number;
+  time: string;
+  duration: Duration;
   customer: { name: string; email: string };
 }
 
@@ -91,8 +96,8 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 export const api = {
   courts: (kind: CourtKind | '') => request<{ courts: Court[] }>(`/courts${kind && `?kind=${kind}`}`),
   court: (slug: string) => request<{ court: Court }>(`/courts/${encodeURIComponent(slug)}`),
-  slots: (slug: string, date: string) =>
-    request<{ date: string; slots: Slot[] }>(`/courts/${encodeURIComponent(slug)}/slots?date=${date}`),
+  slots: (slug: string, date: string, duration: Duration) =>
+    request<{ date: string; duration: Duration; slots: Slot[] }>(`/courts/${encodeURIComponent(slug)}/slots?date=${date}&duration=${duration}`),
   createBooking: (key: string, body: NewBooking) =>
     request<{ booking: Booking }>('/bookings', { method: 'POST', key, body }),
   bookings: (page: number, status: BookingStatus | '') =>

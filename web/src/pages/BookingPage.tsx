@@ -104,7 +104,7 @@ export function BookingPage() {
         </div>
         <div>
           <dt>Quando</dt>
-          <dd>{formatSlot(booking.startsAt)}</dd>
+          <dd>{formatSlot(booking.startsAt, booking.endsAt)}</dd>
         </div>
         <div>
           <dt>Total</dt>

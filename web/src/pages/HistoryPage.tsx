@@ -48,7 +48,7 @@ export function HistoryPage() {
           {data.bookings.map((booking) => (
             <li key={booking.id}>
               <Link to={`/reservas/${booking.id}`}>{booking.courtName}</Link>
-              <span>{formatSlot(booking.startsAt)}</span>
+              <span>{formatSlot(booking.startsAt, booking.endsAt)}</span>
               <span>{formatMoney(booking.amountCents)}</span>
               <span className={`status ${booking.status}`}>{BOOKING_LABEL[booking.status]}</span>
             </li>

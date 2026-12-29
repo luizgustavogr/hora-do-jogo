@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api } from '../api';
+import { api, type Duration } from '../api';
 import { CheckoutForm } from '../components/CheckoutForm';
 import { ErrorBox, Loading } from '../components/Feedback';
 import { Pitch } from '../components/Pitch';
@@ -12,9 +12,12 @@ export function CourtPage() {
   const { slug = '' } = useParams();
   const [days] = useState(() => nextDays(14));
   const [date, setDate] = useState(days[0]!.date);
-  const [hour, setHour] = useState<number | null>(null);
+  const [duration, setDuration] = useState<Duration>(60);
+  const [time, setTime] = useState<string | null>(null);
   const { data, error, retry } = useLoad(useCallback(() => api.court(slug), [slug]));
-  const agenda = useLoad(useCallback(() => api.slots(slug, date), [slug, date]));
+  const agenda = useLoad(useCallback(() => api.slots(slug, date, duration), [slug, date, duration]));
+
+  const current = agenda.data?.date === date && agenda.data.duration === duration;
 
   if (error) return <ErrorBox message={error.message} onRetry={error.status === 404 ? undefined : retry} />;
   if (!data) return <Loading />;
@@ -42,21 +45,27 @@ export function CourtPage() {
             date={date}
             onDate={(next) => {
               setDate(next);
-              setHour(null);
+              setTime(null);
             }}
-            slots={agenda.data?.date === date ? agenda.data.slots : null}
+            duration={duration}
+            onDuration={(next) => {
+              setDuration(next);
+              setTime(null);
+            }}
+            slots={current ? agenda.data!.slots : null}
             error={agenda.error?.message}
             onRetry={agenda.retry}
-            hour={hour}
-            onHour={setHour}
+            time={time}
+            onTime={setTime}
           />
         </div>
         <CheckoutForm
           court={court}
           day={days.find((day) => day.date === date)!}
-          hour={hour}
+          time={time}
+          duration={duration}
           onSlotLost={() => {
-            setHour(null);
+            setTime(null);
             agenda.retry();
           }}
         />

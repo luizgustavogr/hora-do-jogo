@@ -1,4 +1,4 @@
-import { TIME_ZONE, type Court } from '../courts/repository.js';
+import { TIME_ZONE, type Court, type Duration } from '../courts/repository.js';
 import type { Db } from '../db/pool.js';
 
 export type BookingStatus = 'pending' | 'paid' | 'cancelled' | 'expired';
@@ -8,6 +8,7 @@ export interface Booking {
   courtId: string;
   courtName: string;
   startsAt: Date;
+  endsAt: Date;
   amountCents: number;
   customerName: string;
   customerEmail: string;
@@ -21,23 +22,26 @@ export interface NewBooking {
   idempotencyKey: string;
   court: Court;
   date: string;
-  hour: number;
+  time: string;
+  duration: Duration;
   customerName: string;
   customerEmail: string;
   holdMinutes: number;
 }
 
 const COLUMNS = `id, court_id AS "courtId", court_name AS "courtName", starts_at AS "startsAt",
+  ends_at AS "endsAt",
   amount_cents AS "amountCents", customer_name AS "customerName", customer_email AS "customerEmail",
   status, hold_until AS "holdUntil", created_at AS "createdAt"`;
 
-/** Returns null when a unique index refuses the row: the slot is taken or the idempotency key was used. */
+/** Returns null when a constraint refuses the row: the time is taken or the idempotency key was used. */
 export async function insertBooking(db: Db, input: NewBooking): Promise<Booking | null> {
   const { rows } = await db.query<Booking>(
     `INSERT INTO bookings (buyer_hash, idempotency_key, court_id, court_name, amount_cents,
-       starts_at, customer_name, customer_email, hold_until)
-     VALUES ($1, $2, $3, $4, $5, ($6::date + make_interval(hours => $7)) AT TIME ZONE $8, $9, $10,
-       now() + make_interval(secs => $11))
+       starts_at, ends_at, customer_name, customer_email, hold_until)
+     VALUES ($1, $2, $3, $4, $5, ($6::date + $7::time) AT TIME ZONE $8,
+       ($6::date + $7::time) AT TIME ZONE $8 + make_interval(mins => $9), $10, $11,
+       now() + make_interval(secs => $12))
      ON CONFLICT DO NOTHING
      RETURNING ${COLUMNS}`,
     [
@@ -45,10 +49,11 @@ export async function insertBooking(db: Db, input: NewBooking): Promise<Booking 
       input.idempotencyKey,
       input.court.id,
       input.court.name,
-      input.court.priceCents,
+      Math.round((input.court.priceCents * input.duration) / 60),
       input.date,
-      input.hour,
+      input.time,
       TIME_ZONE,
+      input.duration,
       input.customerName,
       input.customerEmail,
       input.holdMinutes * 60,
@@ -57,18 +62,19 @@ export async function insertBooking(db: Db, input: NewBooking): Promise<Booking 
   return rows[0] ?? null;
 }
 
-/** `sameSlot` tells whether the stored booking is for the given court and time. */
+/** `sameSlot` tells whether the stored booking is for the given court, time and length. */
 export async function findByIdempotencyKey(
   db: Db,
   buyerHash: string,
   key: string,
-  slot: { courtId: string; date: string; hour: number },
+  slot: { courtId: string; date: string; time: string; duration: Duration },
 ) {
   const { rows } = await db.query<Booking & { sameSlot: boolean }>(
     `SELECT ${COLUMNS},
-       court_id = $3 AND starts_at = ($4::date + make_interval(hours => $5)) AT TIME ZONE $6 AS "sameSlot"
+       court_id = $3 AND starts_at = ($4::date + $5::time) AT TIME ZONE $6
+         AND ends_at - starts_at = make_interval(mins => $7) AS "sameSlot"
      FROM bookings WHERE buyer_hash = $1 AND idempotency_key = $2`,
-    [buyerHash, key, slot.courtId, slot.date, slot.hour, TIME_ZONE],
+    [buyerHash, key, slot.courtId, slot.date, slot.time, TIME_ZONE, slot.duration],
   );
   return rows[0] ?? null;
 }
