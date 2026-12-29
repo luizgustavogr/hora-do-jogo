@@ -50,7 +50,9 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .site-header nav a:hover { background: #ffffff1f; }
 .site-header nav a[aria-current] { background: #fff; color: var(--deep); }
 .site-footer { background: var(--deep); color: #fff; }
-.site-footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.75rem; }
+.support { font-size: 1.1rem; }
+.support strong { white-space: nowrap; }
+.site-footer .container { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.75rem; }
 
 .button { display: inline-block; padding: 0.8rem 1.4rem; border: 2px solid var(--green); border-radius: 10px; background: var(--green); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
 .button:hover:not(:disabled) { background: var(--deep); border-color: var(--deep); }

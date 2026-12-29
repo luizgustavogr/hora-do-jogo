@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { BRAND } from './brand';
+import { BRAND, SUPPORT_PHONE } from './brand';
 import { BookingPage } from './pages/BookingPage';
 import { CourtPage } from './pages/CourtPage';
 import { HistoryPage } from './pages/HistoryPage';
@@ -50,8 +50,10 @@ export function App() {
       </main>
       <footer className="site-footer">
         <div className="container">
-          <strong>{BRAND}</strong>
-          <span>Projeto de demonstração. Endereços fictícios e nenhum pagamento real.</span>
+          <p className="support">
+            Precisa de ajuda? Fale com a gente: <strong>{SUPPORT_PHONE}</strong>
+          </p>
+          <p>Projeto de demonstração. Endereços e telefone fictícios, nenhum pagamento real.</p>
         </div>
       </footer>
     </>
