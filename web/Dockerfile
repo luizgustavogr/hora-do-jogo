@@ -9,5 +9,6 @@ RUN npm run build -w web
 
 FROM nginx:1.29-alpine
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY web/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html
 EXPOSE 80
