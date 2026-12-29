@@ -1,6 +1,6 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
-import { findCourt, listSlots } from '../courts/repository.js';
+import { DURATIONS, findCourt, listSlots } from '../courts/repository.js';
 import type { Db } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../errors.js';
 import type { Payment, PaymentService } from '../payments/service.js';
@@ -9,7 +9,8 @@ import { findBooking, findByIdempotencyKey, insertBooking, listBookings, type Bo
 const createBody = z.object({
   courtSlug: z.string().min(1).max(100),
   date: z.iso.date(),
-  hour: z.number().int().min(0).max(23),
+  time: z.string().regex(/^([01]\d|2[0-3]):(00|30)$/, 'Use HH:00 ou HH:30'),
+  duration: z.literal(DURATIONS),
   customer: z.object({
     name: z.string().trim().min(3).max(120),
     email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
@@ -55,13 +56,18 @@ export function bookingRoutes(db: Db, payments: PaymentService, { simulationEnab
     if (!key.success) {
       throw new AppError(400, 'idempotency_key_required', 'Envie um UUID no cabeçalho Idempotency-Key.');
     }
-    const { courtSlug, date, hour, customer } = createBody.parse(req.body);
+    const { courtSlug, date, time, duration, customer } = createBody.parse(req.body);
     const court = await findCourt(db, courtSlug);
     if (!court) throw notFound('Quadra não encontrada.');
 
     /** The booking already made with this key, if the request is really the same. */
     async function previousBooking(): Promise<Booking | null> {
-      const found = await findByIdempotencyKey(db, req.buyerHash, key.data!, { courtId: court!.id, date, hour });
+      const found = await findByIdempotencyKey(db, req.buyerHash, key.data!, {
+        courtId: court!.id,
+        date,
+        time,
+        duration,
+      });
       if (!found) return null;
       const { sameSlot, ...booking } = found;
       if (!sameSlot || booking.customerName !== customer.name || booking.customerEmail !== customer.email) {
@@ -73,7 +79,7 @@ export function bookingRoutes(db: Db, payments: PaymentService, { simulationEnab
     // Before the slot check, because a repeated request finds the slot taken by itself.
     let previous = await previousBooking();
     if (!previous) {
-      const slot = (await listSlots(db, court.id, date)).find((s) => s.hour === hour);
+      const slot = (await listSlots(db, court.id, date, duration)).find((s) => s.time === time);
       if (!slot || slot.status === 'past') {
         throw new AppError(422, 'slot_unavailable', 'Esse horário não está disponível para reserva.');
       }
@@ -82,7 +88,8 @@ export function bookingRoutes(db: Db, payments: PaymentService, { simulationEnab
         idempotencyKey: key.data,
         court,
         date,
-        hour,
+        time,
+        duration,
         customerName: customer.name,
         customerEmail: customer.email,
         holdMinutes,

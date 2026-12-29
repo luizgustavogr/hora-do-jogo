@@ -1,24 +1,33 @@
-import type { BookingStatus, CourtKind } from './api';
+import type { BookingStatus, CourtKind, Duration } from './api';
 
 // The courts are in São Paulo, wherever the visitor is.
 const timeZone = 'America/Sao_Paulo';
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const slot = new Intl.DateTimeFormat('pt-BR', {
-  timeZone,
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  hour: 'numeric',
-});
+const dayOf = new Intl.DateTimeFormat('pt-BR', { timeZone, weekday: 'long', day: 'numeric', month: 'long' });
+const timeOf = new Intl.DateTimeFormat('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit' });
 const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone });
 const weekday = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'short' });
 const longDay = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
 
 export const formatMoney = (cents: number) => currency.format(cents / 100);
 
-export function formatSlot(iso: string): string {
-  const parts = Object.fromEntries(slot.formatToParts(new Date(iso)).map((part) => [part.type, part.value]));
-  return `${parts.weekday}, ${parts.day} de ${parts.month}, às ${Number(parts.hour)}h`;
+/** "19:30" as people write it: "19h30". */
+export function formatTime(time: string): string {
+  const [hour, minute] = time.split(':');
+  return `${Number(hour)}h${minute === '00' ? '' : minute}`;
+}
+
+export const formatRange = (from: string, to: string) => `das ${formatTime(from)} às ${formatTime(to)}`;
+
+export function formatSlot(startsAt: string, endsAt: string): string {
+  const [start, end] = [new Date(startsAt), new Date(endsAt)];
+  return `${dayOf.format(start)}, ${formatRange(timeOf.format(start), timeOf.format(end))}`;
+}
+
+export function addMinutes(time: string, minutes: number): string {
+  const [hour, minute] = time.split(':').map(Number) as [number, number];
+  const total = hour * 60 + minute + minutes;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
 export function formatCountdown(ms: number): string {
@@ -46,6 +55,11 @@ export function nextDays(count: number, now = Date.now()): Day[] {
     };
   });
 }
+
+export const DURATION_LABEL: Record<Duration, string> = { 60: '1h', 90: '1h30', 120: '2h' };
+export const DURATIONS: Duration[] = [60, 90, 120];
+
+export const priceFor = (centsPerHour: number, duration: Duration) => Math.round((centsPerHour * duration) / 60);
 
 export const KIND_LABEL: Record<CourtKind, string> = {
   society: 'Society',

@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, ApiError, type Court } from '../api';
+import { api, ApiError, type Court, type Duration } from '../api';
 import { validateCustomer, type Customer, type CustomerErrors } from '../checkout';
-import { formatMoney, type Day } from '../format';
+import { addMinutes, formatMoney, formatRange, priceFor, type Day } from '../format';
 
 const FIELDS = [
   { name: 'name', label: 'Nome completo', type: 'text', autoComplete: 'name', maxLength: 120 },
@@ -12,11 +12,12 @@ const FIELDS = [
 interface Props {
   court: Court;
   day: Day;
-  hour: number | null;
+  time: string | null;
+  duration: Duration;
   onSlotLost: () => void;
 }
 
-export function CheckoutForm({ court, day, hour, onSlotLost }: Props) {
+export function CheckoutForm({ court, day, time, duration, onSlotLost }: Props) {
   const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const attempt = useRef({ body: '', key: '' });
@@ -31,7 +32,7 @@ export function CheckoutForm({ court, day, hour, onSlotLost }: Props) {
     setFailure('');
     const found = validateCustomer(customer);
     setErrors(found);
-    if (hour === null) {
+    if (time === null) {
       setFailure('Escolha um horário antes de continuar.');
       return;
     }
@@ -44,7 +45,8 @@ export function CheckoutForm({ court, day, hour, onSlotLost }: Props) {
     const body = {
       courtSlug: court.slug,
       date: day.date,
-      hour,
+      time,
+      duration,
       customer: { name: customer.name.trim(), email: customer.email.trim() },
     };
     // Retrying the same data reuses the key, so a lost reply does not make a second booking.
@@ -69,7 +71,9 @@ export function CheckoutForm({ court, day, hour, onSlotLost }: Props) {
     <form ref={formRef} className="checkout" onSubmit={submit} noValidate>
       <h2>Sua reserva</h2>
       <p className="summary" aria-live="polite">
-        {hour === null ? 'Escolha um dia e um horário.' : `${day.label}, das ${hour}h às ${hour + 1}h`}
+        {time === null
+          ? 'Escolha um dia e um horário.'
+          : `${day.label}, ${formatRange(time, addMinutes(time, duration))}`}
       </p>
       {FIELDS.map((field) => (
         <div key={field.name} className="field">
@@ -93,7 +97,7 @@ export function CheckoutForm({ court, day, hour, onSlotLost }: Props) {
       ))}
       <p className="total">
         <span>Total</span>
-        <strong>{formatMoney(court.priceCents)}</strong>
+        <strong>{formatMoney(priceFor(court.priceCents, duration))}</strong>
       </p>
       {failure && (
         <p className="field-error" role="alert">

@@ -43,6 +43,7 @@ export const bookingDetails = (bookingStatus: string, paymentStatus: string | nu
     id: 'b1',
     courtName: court.name,
     startsAt: '2027-01-02T22:00:00.000Z',
+    endsAt: '2027-01-02T23:30:00.000Z',
     amountCents: 15000,
     customerName: 'Ana Souza',
     customerEmail: 'ana@example.com',
