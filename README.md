@@ -55,6 +55,14 @@ npm test
 
 Os testes da API usam um PostgreSQL real, no banco `quadras_test`, que é apagado e recriado a cada execução. Para usar outro servidor, defina `TEST_DATABASE_URL`. A gateway é trocada por uma versão falsa somente nos testes, então eles não precisam de token.
 
+### Publicar na Vercel
+
+O site, a API e o banco ficam em um projeto só. A pasta raiz do projeto na Vercel é `web`, e o resto vem de [web/vercel.json](web/vercel.json).
+
+1. Importe o repositório com a pasta raiz `web` e cadastre `GATEWAY_BASE_URL`, `GATEWAY_TOKEN` e `PAYMENT_SIMULATION_ENABLED`.
+2. Em **Storage**, crie um PostgreSQL (Neon) e conecte ao projeto. Isso preenche `DATABASE_URL`.
+3. Publique de novo. As tabelas e as quadras são criadas na primeira visita.
+
 ## Variáveis de ambiente
 
 | Variável | Para que serve |
@@ -145,7 +153,8 @@ O Dependabot propõe atualizações uma vez por mês. No Compose, os contêinere
 
 - Uma pessoa pode guardar vários horários sem pagar. O limite de requisições reduz o abuso, mas um sistema real pediria login ou um teto por pessoa.
 - As quadras são cadastradas por migração, sem painel administrativo.
-- A tarefa que libera horários vencidos roda dentro da API. Com várias instâncias, eu a moveria para um processo próprio.
+- A tarefa que libera horários vencidos roda dentro da API. Com várias instâncias, eu a moveria para um processo próprio. Na Vercel não há processo sempre ligado, então são as visitas que disparam a tarefa.
+- Na Vercel, o limite de requisições é contado por instância da API, então é menos rígido do que no Docker.
 - Reserva paga não pode ser cancelada, porque não há estorno.
 
 ### Ideia que ficou de fora
