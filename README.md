@@ -4,6 +4,21 @@ Reserva de quadras de futebol, futevôlei e tênis com pagamento por Pix. A pess
 
 Projeto feito para o desafio técnico de Desenvolvedor Fullstack Pleno. O objetivo é mostrar um checkout completo em que duas pessoas nunca ficam com o mesmo horário e nenhuma reserva é confirmada sem o backend confirmar o pagamento.
 
+## Telas
+
+![Tela inicial com a lista de quadras](docs/images/home.png)
+
+| Escolha do horário | Pagamento por Pix |
+| --- | --- |
+| ![Página da quadra com dia, duração, horário e dados de quem reserva](docs/images/court.png) | ![Reserva aguardando o Pix, com QR Code e código para copiar](docs/images/pix.png) |
+
+![Minhas reservas, com a situação de cada uma](docs/images/bookings.png)
+
+<p>
+  <img src="docs/images/mobile-home.png" alt="Tela inicial no celular" width="260">
+  <img src="docs/images/mobile-confirmed.png" alt="Reserva confirmada no celular" width="260">
+</p>
+
 ## Como rodar
 
 Você precisa do Docker e de um token de staging da Juntos Se Faz, obtido em <https://www.juntosefaz.com.br/gateway/conta>.
