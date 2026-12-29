@@ -139,7 +139,7 @@ export function BookingPage() {
             Cancelar reserva
           </button>
         )}
-        {!open && <Link to="/">Ver outras quadras</Link>}
+        {!open && <Link to="/">Voltar para a tela inicial</Link>}
       </div>
 
       {simulationEnabled && waitingPix && (

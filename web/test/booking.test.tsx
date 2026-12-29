@@ -4,11 +4,11 @@ import { expect, it } from 'vitest';
 import { bookingDetails, renderAt, stubApi } from './helpers';
 
 it.each([
-  ['paid', 'approved', 'Quadra confirmada', 'Ver outras quadras'],
+  ['paid', 'approved', 'Quadra confirmada', 'Voltar para a tela inicial'],
   ['pending', 'declined', 'Pagamento recusado', 'Gerar outro Pix'],
   ['pending', 'failed', 'Não deu para gerar o Pix', 'Gerar outro Pix'],
-  ['expired', 'expired', 'O tempo acabou', 'Ver outras quadras'],
-  ['cancelled', 'cancelled', 'Reserva cancelada', 'Ver outras quadras'],
+  ['expired', 'expired', 'O tempo acabou', 'Voltar para a tela inicial'],
+  ['cancelled', 'cancelled', 'Reserva cancelada', 'Voltar para a tela inicial'],
 ])('booking %s with payment %s shows "%s"', async (booking, payment, title, action) => {
   stubApi({ 'GET /bookings/b1': () => ({ body: bookingDetails(booking, payment) }) });
   renderAt('/reservas/b1');
