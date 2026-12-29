@@ -1,0 +1,242 @@
+openapi: 3.1.0
+info:
+  title: API da Gaveta
+  version: 1.0.0
+  description: |
+    Loja de modelos digitais com pagamento por Pix em staging.
+
+    Os pedidos pertencem ao navegador que os criou. A API identifica o comprador pelo cookie
+    `gaveta_buyer` (httpOnly), criado na primeira chamada a `/orders`. Pedidos de outro comprador respondem 404.
+
+    Limite de escrita: 30 requisições por minuto por IP.
+servers:
+  - url: /api
+tags:
+  - name: Produtos
+  - name: Pedidos
+  - name: Pagamentos
+  - name: Sistema
+paths:
+  /health:
+    get:
+      tags: [Sistema]
+      summary: Verifica a API e o banco
+      responses:
+        '200': { description: Tudo funcionando }
+  /products:
+    get:
+      tags: [Produtos]
+      summary: Lista o catálogo
+      parameters:
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/Category' } }
+        - { name: search, in: query, description: Busca em nome e resumo, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200':
+          description: Produtos ativos em ordem alfabética
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        '422': { $ref: '#/components/responses/Error' }
+  /products/{slug}:
+    get:
+      tags: [Produtos]
+      summary: Mostra um produto
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string }, example: preco-por-hora }
+      responses:
+        '200':
+          description: Produto
+          content:
+            application/json:
+              schema: { type: object, properties: { product: { $ref: '#/components/schemas/Product' } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /orders:
+    post:
+      tags: [Pedidos]
+      summary: Cria um pedido
+      description: O preço vem do catálogo. Repetir a mesma chave com os mesmos dados devolve o pedido já criado.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productSlug, customer]
+              properties:
+                productSlug: { type: string, example: preco-por-hora }
+                customer:
+                  type: object
+                  required: [name, email]
+                  properties:
+                    name: { type: string, minLength: 3, maxLength: 120, example: Ana Souza }
+                    email: { type: string, format: email, example: ana@example.com }
+      responses:
+        '201': { $ref: '#/components/responses/Order' }
+        '200': { $ref: '#/components/responses/Order' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+    get:
+      tags: [Pedidos]
+      summary: Histórico do comprador
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/OrderStatus' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: Página do histórico, do mais novo para o mais antigo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orders: { type: array, items: { $ref: '#/components/schemas/Order' } }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  total: { type: integer }
+  /orders/{id}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Pedidos]
+      summary: Consulta o pedido e o pagamento mais recente
+      description: Se houver Pix em aberto, a API também consulta a gateway, no máximo uma vez a cada 10 segundos.
+      responses:
+        '200':
+          description: Pedido e pagamento
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order: { $ref: '#/components/schemas/Order' }
+                  payment:
+                    oneOf: [{ $ref: '#/components/schemas/Payment' }, { type: 'null' }]
+                  simulationEnabled: { type: boolean }
+        '404': { $ref: '#/components/responses/Error' }
+  /orders/{id}/payments:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Pagamentos]
+      summary: Gera o Pix
+      description: Devolve 200 com o Pix atual se já houver um em aberto. Depois de recusa, falha ou expiração, gera outro.
+      responses:
+        '201': { $ref: '#/components/responses/Payment' }
+        '200': { $ref: '#/components/responses/Payment' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /orders/{id}/simulation:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Pagamentos]
+      summary: Simula o resultado do Pix (só em staging)
+      description: O Pix do staging não pode ser pago. A rota só existe com `PAYMENT_SIMULATION_ENABLED=true`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: { type: string, enum: [approve, decline, expire] }
+      responses:
+        '200': { $ref: '#/components/responses/Payment' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /orders/{id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Pedidos]
+      summary: Cancela o pedido e o Pix em aberto
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /orders/{id}/download:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Pedidos]
+      summary: Baixa o arquivo comprado
+      responses:
+        '200':
+          description: Arquivo
+          content: { application/octet-stream: {} }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+components:
+  parameters:
+    OrderId: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Order:
+      description: Pedido
+      content:
+        application/json:
+          schema: { type: object, properties: { order: { $ref: '#/components/schemas/Order' } } }
+    Payment:
+      description: Pagamento
+      content:
+        application/json:
+          schema: { type: object, properties: { payment: { $ref: '#/components/schemas/Payment' } } }
+    Error:
+      description: Erro
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: order_closed, message: Este pedido já foi encerrado. } }
+  schemas:
+    Category: { type: string, enum: [planilha, documento, checklist] }
+    OrderStatus: { type: string, enum: [pending, paid, cancelled] }
+    Product:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/Category' }
+        summary: { type: string }
+        description: { type: string }
+        priceCents: { type: integer, example: 2900 }
+    Order:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        productName: { type: string }
+        amountCents: { type: integer, example: 2900 }
+        customerName: { type: string }
+        customerEmail: { type: string }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        createdAt: { type: string, format: date-time }
+    Payment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [creating, pending, approved, declined, cancelled, expired, failed] }
+        amountCents: { type: integer }
+        pixCode: { type: [string, 'null'], description: Só enquanto o Pix está em aberto }
+        expiresAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { description: Campos inválidos, quando houver }
