@@ -54,8 +54,8 @@ export function Hero() {
             />
           ),
         )}
-        <Floodlight x={640} top={96} className="left-light" />
-        <Floodlight x={1090} top={84} />
+        <Floodlight x={640} top={142} className="left-light" />
+        <Floodlight x={1090} top={134} />
         <g className="chalk">
           <path d={`M${point(-8, GOAL_LINE)}L${point(24, GOAL_LINE)}`} />
           <path d={box(5, 6.5)} />
