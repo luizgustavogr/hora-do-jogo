@@ -1,6 +1,6 @@
 # Hora do Jogo
 
-Reserva de quadras de futebol, futevôlei e beach tênis com pagamento por Pix. A pessoa escolhe a quadra, o dia e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
+Reserva de quadras de futebol, futevôlei e beach tênis com pagamento por Pix. A pessoa escolhe a quadra, o dia, a duração (1h, 1h30 ou 2h) e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
 
 Projeto feito para o desafio técnico de Desenvolvedor Fullstack Pleno. O objetivo é mostrar um checkout completo em que duas pessoas nunca ficam com o mesmo horário e nenhuma reserva é confirmada sem o backend confirmar o pagamento.
 
@@ -107,11 +107,12 @@ A documentação da gateway não descreve o formato das notificações nem uma a
 ## Decisões
 
 - **Uma única função muda o estado do pagamento.** `settle()` trava a reserva, valida a transição e grava o evento em `payment_events`. Uma aprovação que chega depois do cancelamento fica registrada, mas não é aplicada.
-- **Quem evita a reserva dupla é o banco.** Um índice único em quadra e horário, válido só para reservas pendentes ou pagas, recusa a segunda pessoa mesmo com cliques simultâneos. Outros dois impedem dois Pix abertos ou duas aprovações na mesma reserva.
+- **Quem evita a reserva dupla é o banco.** Uma restrição de exclusão compara os intervalos de cada quadra e recusa qualquer sobreposição entre reservas pendentes ou pagas, mesmo com cliques simultâneos. Dois índices únicos impedem dois Pix abertos ou duas aprovações na mesma reserva.
 - **Idempotência.** `Idempotency-Key` evita reservas duplicadas quando a resposta se perde. Pedir o Pix duas vezes devolve o mesmo.
 - **Sem login.** O comprador é identificado por um segredo aleatório em cookie `httpOnly`, e o banco guarda só o hash. Saber o ID de uma reserva não dá acesso a ela. O custo é que o histórico fica preso ao navegador.
 - **Poucos dados pessoais.** Só nome e e-mail, e nenhum dos dois é enviado à gateway.
 - **Horário de São Paulo.** O banco guarda o instante em UTC. A conversão usa o fuso das quadras, não o do visitante.
+- **Início a cada meia hora.** Com reservas de 1h30, inícios só em hora cheia deixariam meia hora perdida.
 - **Valores em centavos**, como inteiros. A conversão para reais acontece só na chamada à gateway.
 - **Token protegido.** Fica no `.env`, não aparece em logs nem erros, e um hook de pre-commit bloqueia commits que o contenham.
 
@@ -127,7 +128,6 @@ O Dependabot propõe atualizações uma vez por mês. No Compose, os contêinere
 
 ### Limitações conhecidas
 
-- Cada reserva é de uma hora. Duas horas seguidas são duas reservas.
 - Uma pessoa pode guardar vários horários sem pagar. O limite de requisições reduz o abuso, mas um sistema real pediria login ou um teto por pessoa.
 - As quadras são cadastradas por migração, sem painel administrativo.
 - A tarefa que libera horários vencidos roda dentro da API. Com várias instâncias, eu a moveria para um processo próprio.
@@ -141,7 +141,7 @@ A referência completa está em `/api/docs` e em [api/openapi.yaml](api/openapi.
 | --- | --- |
 | `GET /api/courts` | Quadras, com `kind` |
 | `GET /api/courts/:slug` | Uma quadra |
-| `GET /api/courts/:slug/slots` | Horários de um dia, com `date` |
+| `GET /api/courts/:slug/slots` | Horários de um dia, com `date` e `duration` |
 | `POST /api/bookings` | Reserva um horário |
 | `GET /api/bookings` | Histórico, com `status`, `page` e `pageSize` |
 | `GET /api/bookings/:id` | Reserva e pagamento atual |
@@ -154,7 +154,7 @@ A referência completa está em `/api/docs` e em [api/openapi.yaml](api/openapi.
 curl -c cookies.txt -X POST http://localhost:8080/api/bookings \
   -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: 0b8f3c1e-7a52-4c0e-9f5e-3f1f5a1f2b11' \
-  -d '{"courtSlug":"society-coberta","date":"2027-01-02","hour":19,"customer":{"name":"Ana Souza","email":"ana@example.com"}}'
+  -d '{"courtSlug":"society-coberta","date":"2027-01-02","time":"19:00","duration":90,"customer":{"name":"Ana Souza","email":"ana@example.com"}}'
 ```
 
 ```json
@@ -163,7 +163,8 @@ curl -c cookies.txt -X POST http://localhost:8080/api/bookings \
     "id": "5f0c6a52-6f0e-4a57-9a55-0d6a3a3f7c1e",
     "courtName": "Society coberta",
     "startsAt": "2027-01-02T22:00:00.000Z",
-    "amountCents": 22000,
+    "endsAt": "2027-01-02T23:30:00.000Z",
+    "amountCents": 33000,
     "customerName": "Ana Souza",
     "customerEmail": "ana@example.com",
     "status": "pending",
