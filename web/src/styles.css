@@ -70,11 +70,10 @@ input[aria-invalid='true'] { border-color: var(--danger); }
 .court { display: grid; gap: 1.5rem; align-items: start; }
 .court > div { display: grid; gap: 1.75rem; min-width: 0; }
 .court-info { overflow: hidden; border-radius: 8px; background: var(--paper); }
-.court-info .pitch { max-height: 13rem; }
 .court-info > div { display: grid; gap: 0.4rem; padding: 1.1rem; }
 .picker { display: grid; gap: 0.8rem; min-width: 0; }
-.days { display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.25rem 0.25rem 0.6rem; margin-inline: -0.25rem; }
-.days button { flex: 0 0 3.6rem; display: grid; justify-items: center; padding: 0.45rem 0; line-height: 1.25; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; }
+.days button { display: grid; justify-items: center; padding: 0.45rem 0; line-height: 1.25; }
 .days span { font-size: 0.85rem; }
 .days strong { font-size: 1.2rem; }
 .hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 0.4rem; }
@@ -132,6 +131,8 @@ input[aria-invalid='true'] { border-color: var(--danger); }
 @media (min-width: 46rem) {
   .court { grid-template-columns: 1.6fr 1fr; }
   .checkout { position: sticky; top: 1rem; }
+  .court-info { display: grid; grid-template-columns: 15rem 1fr; align-items: center; }
+  .court-info .pitch { height: 100%; }
   .pix { grid-template-columns: auto 1fr; align-items: center; }
   .bookings li { grid-template-columns: 1fr 1.6fr 6rem 9rem; align-items: center; }
 }

@@ -16,7 +16,7 @@ export function HomePage() {
     <>
       <section className="intro">
         <h1>Junte o time. A quadra a gente segura.</h1>
-        <p>Escolha o horário e pague com Pix. Ele fica reservado para você por 15 minutos enquanto o pagamento cai.</p>
+        <p>Escolha o horário e pague com Pix. Ele fica guardado no seu nome enquanto o pagamento cai.</p>
       </section>
 
       <div className="filters" role="group" aria-label="Filtrar por tipo de quadra">
