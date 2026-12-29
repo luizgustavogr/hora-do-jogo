@@ -176,4 +176,3 @@ Erros seguem sempre o mesmo formato:
 - **Onde foi usada:** leitura da documentação das gateways, proposta de arquitetura e escrita do código, dos testes e deste README.
 - **O que foi decidido por mim:** o tema, a stack, a gateway e o uso de Docker.
 - **Validação:** testes automatizados da API com PostgreSQL real e da interface, checagem de tipos, e o fluxo completo executado no navegador contra o staging da gateway.
-- **Minha revisão:** _a preencher antes da entrega_
