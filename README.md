@@ -1,6 +1,6 @@
 # Hora do Jogo
 
-Reserva de quadras de futebol, futevôlei e beach tênis com pagamento por Pix. A pessoa escolhe a quadra, o dia, a duração (1h, 1h30 ou 2h) e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
+Reserva de quadras de futebol, futevôlei e tênis com pagamento por Pix. A pessoa escolhe a quadra, o dia, a duração (1h, 1h30 ou 2h) e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
 
 Projeto feito para o desafio técnico de Desenvolvedor Fullstack Pleno. O objetivo é mostrar um checkout completo em que duas pessoas nunca ficam com o mesmo horário e nenhuma reserva é confirmada sem o backend confirmar o pagamento.
 
@@ -166,6 +166,7 @@ curl -c cookies.txt -X POST http://localhost:8080/api/bookings \
   "booking": {
     "id": "5f0c6a52-6f0e-4a57-9a55-0d6a3a3f7c1e",
     "courtName": "Society coberta",
+    "courtAddress": "Rua do Apito, 120, Jardim da Várzea, São Paulo",
     "startsAt": "2027-01-02T22:00:00.000Z",
     "endsAt": "2027-01-02T23:30:00.000Z",
     "amountCents": 33000,

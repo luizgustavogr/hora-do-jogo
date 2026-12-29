@@ -18,7 +18,7 @@ export function HomePage() {
       <Hero />
       <section id="quadras" className="container page">
         <div className="page-title">
-          <h2>Onde vai ser o jogo?</h2>
+          <h2>Quadras</h2>
           <div className="filters" role="group" aria-label="Filtrar por tipo de quadra">
             {FILTERS.map(([value, label]) => (
               <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
@@ -42,8 +42,9 @@ export function HomePage() {
                     <Link to={`/quadras/${court.slug}`}>{court.name}</Link>
                   </h3>
                   <p>Sugestão: {court.players}</p>
+                  <address className="address">{court.address}</address>
                   <p>
-                    Das {court.opensHour}h às {court.closesHour}h
+                    Funciona das {court.opensHour}h às {court.closesHour}h
                   </p>
                   <p className="price">
                     <span>
