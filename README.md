@@ -2,7 +2,7 @@
 
 Reserva de quadras de futebol, futevôlei e tênis com pagamento por Pix. A pessoa escolhe a quadra, o dia, a duração (1h, 1h30 ou 2h) e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
 
-Projeto feito para o desafio técnico de Desenvolvedor Fullstack Pleno. O objetivo é mostrar um checkout completo em que duas pessoas nunca ficam com o mesmo horário e nenhuma reserva é confirmada sem o backend confirmar o pagamento.
+**No ar:** <https://hora-do-jogo.vercel.app> · [documentação da API](https://hora-do-jogo.vercel.app/api/docs)
 
 ## Telas
 
@@ -31,7 +31,7 @@ docker compose up --build
 - Site: <http://localhost:8080>
 - Documentação da API (Swagger): <http://localhost:8080/api/docs>
 
-As tabelas e as quadras são criados quando a API sobe.
+As tabelas e as quadras são criadas quando a API sobe.
 
 ### Sem Docker para a aplicação
 
@@ -83,7 +83,7 @@ O site, a API e o banco ficam em um projeto só. A pasta raiz do projeto na Verc
 - **API:** Node.js, Express 5, TypeScript, PostgreSQL com SQL direto (`pg`), Zod, Pino.
 - **Web:** React, Vite, TypeScript e CSS puro.
 - **Testes:** Vitest, Supertest e Testing Library.
-- **Infra:** Docker Compose, nginx e GitHub Actions.
+- **Infra:** Docker Compose, nginx e GitHub Actions. O site publicado usa Vercel e PostgreSQL no Neon.
 
 ```
 api/
@@ -208,10 +208,3 @@ Erros seguem sempre o mesmo formato:
 ```json
 { "error": { "code": "slot_taken", "message": "Alguém acabou de reservar esse horário. Escolha outro." } }
 ```
-
-## Uso de inteligência artificial
-
-- **Ferramenta:** Claude Code (Anthropic).
-- **Onde foi usada:** leitura da documentação das gateways, proposta de arquitetura e escrita do código, dos testes e deste README.
-- **O que foi decidido por mim:** o tema, a stack, a gateway e o uso de Docker.
-- **Validação:** testes automatizados da API com PostgreSQL real e da interface, checagem de tipos, e o fluxo completo executado no navegador contra o staging da gateway.
