@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: API de reserva de quadras
+  title: API do Hora do Jogo
   version: 1.0.0
   description: |
     Reserva de quadras de futebol com pagamento por Pix em staging.

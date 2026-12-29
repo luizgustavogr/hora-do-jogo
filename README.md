@@ -1,4 +1,4 @@
-# Quadra Livre
+# Hora do Jogo
 
 Reserva de quadras de futebol com pagamento por Pix. A pessoa escolhe a quadra, o dia e o horário. O horário fica guardado por 15 minutos à espera do pagamento e, se o Pix não cair, volta para a agenda.
 

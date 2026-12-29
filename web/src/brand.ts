@@ -1,1 +1,1 @@
-export const BRAND = 'Quadra Livre';
+export const BRAND = 'Hora do Jogo';
