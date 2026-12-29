@@ -47,7 +47,13 @@ export function nextDays(count: number, now = Date.now()): Day[] {
   });
 }
 
-export const KIND_LABEL: Record<CourtKind, string> = { society: 'Society', futsal: 'Futsal', campo: 'Campo' };
+export const KIND_LABEL: Record<CourtKind, string> = {
+  society: 'Society',
+  futsal: 'Futsal',
+  campo: 'Campo',
+  futevolei: 'Futevôlei',
+  'beach-tenis': 'Beach tênis',
+};
 
 export const BOOKING_LABEL: Record<BookingStatus, string> = {
   pending: 'Aguardando Pix',

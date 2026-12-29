@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { bookingDetails, renderAt, stubApi } from './helpers';
 
 it.each([
-  ['paid', 'approved', 'Quadra confirmada', 'Adicionar à agenda'],
+  ['paid', 'approved', 'Quadra confirmada', 'Ver outras quadras'],
   ['pending', 'declined', 'Pagamento recusado', 'Gerar outro Pix'],
   ['pending', 'failed', 'Não deu para gerar o Pix', 'Gerar outro Pix'],
   ['expired', 'expired', 'O tempo acabou', 'Ver outras quadras'],

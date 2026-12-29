@@ -4,7 +4,7 @@ import type { Db } from '../db/pool.js';
 import { AppError, notFound } from '../errors.js';
 import { findCourt, listCourts, listSlots } from './repository.js';
 
-const listQuery = z.object({ kind: z.enum(['society', 'futsal', 'campo']).optional() });
+const listQuery = z.object({ kind: z.enum(['society', 'futsal', 'campo', 'futevolei', 'beach-tenis']).optional() });
 const slotsQuery = z.object({ date: z.iso.date() });
 
 export function courtRoutes(db: Db) {

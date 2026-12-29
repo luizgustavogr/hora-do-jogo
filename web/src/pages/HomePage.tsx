@@ -40,8 +40,9 @@ export function HomePage() {
                 <h2>
                   <Link to={`/quadras/${court.slug}`}>{court.name}</Link>
                 </h2>
+                <p>Sugestão: {court.players}</p>
                 <p>
-                  {court.players}, das {court.opensHour}h às {court.closesHour}h
+                  Das {court.opensHour}h às {court.closesHour}h
                 </p>
                 <p>
                   <strong>{formatMoney(court.priceCents)}</strong> por hora

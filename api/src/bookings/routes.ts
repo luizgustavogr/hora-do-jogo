@@ -4,7 +4,6 @@ import { findCourt, listSlots } from '../courts/repository.js';
 import type { Db } from '../db/pool.js';
 import { AppError, conflict, notFound } from '../errors.js';
 import type { Payment, PaymentService } from '../payments/service.js';
-import { toCalendarEvent } from './calendar.js';
 import { findBooking, findByIdempotencyKey, insertBooking, listBookings, type Booking } from './repository.js';
 
 const createBody = z.object({
@@ -130,14 +129,6 @@ export function bookingRoutes(db: Db, payments: PaymentService, { simulationEnab
       res.json({ payment: paymentView(await payments.simulate(booking.id, outcome)) });
     });
   }
-
-  router.get('/:id/calendar', async (req, res) => {
-    const booking = await ownBooking(req);
-    if (booking.status !== 'paid') {
-      throw new AppError(403, 'booking_not_paid', 'O convite é liberado depois do pagamento.');
-    }
-    res.attachment('reserva.ics').type('text/calendar').send(toCalendarEvent(booking));
-  });
 
   return router;
 }

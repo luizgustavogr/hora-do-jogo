@@ -4,8 +4,8 @@ import { expect, it } from 'vitest';
 import { bookingDetails, court, renderAt, stubApi } from './helpers';
 
 const courtRoutes = {
-  'GET /courts/futsal-azul': () => ({ body: { court } }),
-  'GET /courts/futsal-azul/slots': (_init: unknown, url: URL) => ({
+  'GET /courts/futsal-ginasio': () => ({ body: { court } }),
+  'GET /courts/futsal-ginasio/slots': (_init: unknown, url: URL) => ({
     body: {
       date: url.searchParams.get('date'),
       slots: [
@@ -26,13 +26,13 @@ const pickHour = async () => userEvent.click(await screen.findByRole('button', {
 
 it('does not let a taken slot be chosen', async () => {
   stubApi(courtRoutes);
-  renderAt('/quadras/futsal-azul');
+  renderAt('/quadras/futsal-ginasio');
   expect(await screen.findByRole('button', { name: '18h reservado' })).toBeDisabled();
 });
 
 it('asks for the slot and points out invalid fields without calling the API', async () => {
   const fetchMock = stubApi(courtRoutes);
-  renderAt('/quadras/futsal-azul');
+  renderAt('/quadras/futsal-ginasio');
   await fillAndSubmit('A', 'ana@');
   expect(screen.getByRole('alert')).toHaveTextContent('Escolha um horário');
 
@@ -54,7 +54,7 @@ it('books the slot, opens the Pix and shows it', async () => {
     'POST /bookings/b1/payments': () => ({ status: 201, body: {} }),
     'GET /bookings/b1': () => ({ body: bookingDetails('pending', 'pending') }),
   });
-  renderAt('/quadras/futsal-azul');
+  renderAt('/quadras/futsal-ginasio');
   await pickHour();
   await fillAndSubmit('Ana Souza', 'ana@example.com');
 
@@ -72,7 +72,7 @@ it('reloads the slots when someone else was faster', async () => {
       body: { error: { code: 'slot_taken', message: 'Alguém acabou de reservar esse horário.' } },
     }),
   });
-  renderAt('/quadras/futsal-azul');
+  renderAt('/quadras/futsal-ginasio');
   await pickHour();
   await fillAndSubmit('Ana Souza', 'ana@example.com');
 
@@ -90,7 +90,7 @@ it('reuses the idempotency key when the buyer retries', async () => {
       return { status: 500, body: { error: { code: 'internal_error', message: 'Algo deu errado.' } } };
     },
   });
-  renderAt('/quadras/futsal-azul');
+  renderAt('/quadras/futsal-ginasio');
   await pickHour();
   await fillAndSubmit('Ana Souza', 'ana@example.com');
   expect(await screen.findByRole('alert')).toHaveTextContent('Algo deu errado.');

@@ -103,8 +103,6 @@ async function someoneElsesBooking(victim) {
   check('a stranger cannot cancel it', (await send('POST', `${path}/cancel`)).status === 404);
   const owner = { cookie: cookie.split(';')[0] };
   check('the owner can read it', (await send('GET', path, { headers: owner })).status === 200);
-  const invite = await send('GET', `${path}/calendar`, { headers: owner });
-  check('nothing is delivered before payment', invite.status === 403, invite.status);
 }
 
 async function floods() {

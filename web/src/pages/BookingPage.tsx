@@ -119,11 +119,6 @@ export function BookingPage() {
       </dl>
 
       <div className="actions">
-        {booking.status === 'paid' && (
-          <a className="button" href={`/api/bookings/${booking.id}/calendar`} download>
-            Adicionar à agenda
-          </a>
-        )}
         {canRetry && (
           <button
             type="button"

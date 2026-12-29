@@ -28,14 +28,14 @@ export const renderAt = (path: string) =>
 
 export const court = {
   id: '1',
-  slug: 'futsal-azul',
-  name: 'Futsal azul',
+  slug: 'futsal-ginasio',
+  name: 'Futsal do ginásio',
   kind: 'futsal',
   players: '5 contra 5',
   description: 'Descrição',
-  priceCents: 13000,
+  priceCents: 15000,
   opensHour: 7,
-  closesHour: 23,
+  closesHour: 22,
 };
 
 export const bookingDetails = (bookingStatus: string, paymentStatus: string | null) => ({
@@ -43,7 +43,7 @@ export const bookingDetails = (bookingStatus: string, paymentStatus: string | nu
     id: 'b1',
     courtName: court.name,
     startsAt: '2027-01-02T22:00:00.000Z',
-    amountCents: 13000,
+    amountCents: 15000,
     customerName: 'Ana Souza',
     customerEmail: 'ana@example.com',
     status: bookingStatus,
@@ -53,7 +53,7 @@ export const bookingDetails = (bookingStatus: string, paymentStatus: string | nu
   payment: paymentStatus && {
     id: 'p1',
     status: paymentStatus,
-    amountCents: 13000,
+    amountCents: 15000,
     pixCode: paymentStatus === 'pending' ? 'PIX_CODE' : null,
   },
   simulationEnabled: true,

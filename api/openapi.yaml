@@ -3,7 +3,7 @@ info:
   title: API do Hora do Jogo
   version: 1.0.0
   description: |
-    Reserva de quadras de futebol com pagamento por Pix em staging.
+    Reserva de quadras de futebol, futevôlei e beach tênis com pagamento por Pix em staging.
 
     As reservas pertencem ao navegador que as criou. A API identifica o comprador pelo cookie
     `buyer` (httpOnly), criado na primeira chamada a `/bookings`. Reservas de outro comprador respondem 404.
@@ -198,18 +198,6 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '502': { $ref: '#/components/responses/Error' }
-  /bookings/{id}/calendar:
-    parameters:
-      - $ref: '#/components/parameters/BookingId'
-    get:
-      tags: [Reservas]
-      summary: Baixa o convite da reserva paga
-      responses:
-        '200':
-          description: Evento no formato iCalendar
-          content: { text/calendar: {} }
-        '403': { $ref: '#/components/responses/Error' }
-        '404': { $ref: '#/components/responses/Error' }
 components:
   parameters:
     CourtSlug: { name: slug, in: path, required: true, schema: { type: string }, example: society-coberta }
@@ -232,7 +220,7 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: { code: booking_closed, message: Esta reserva já foi encerrada. } }
   schemas:
-    CourtKind: { type: string, enum: [society, futsal, campo] }
+    CourtKind: { type: string, enum: [society, futsal, campo, futevolei, beach-tenis] }
     BookingStatus: { type: string, enum: [pending, paid, cancelled, expired] }
     Court:
       type: object
@@ -241,7 +229,7 @@ components:
         slug: { type: string }
         name: { type: string }
         kind: { $ref: '#/components/schemas/CourtKind' }
-        players: { type: string, example: 7 contra 7 }
+        players: { type: string, description: Formação sugerida, example: 7 contra 7 }
         description: { type: string }
         priceCents: { type: integer, example: 22000 }
         opensHour: { type: integer, example: 8 }
