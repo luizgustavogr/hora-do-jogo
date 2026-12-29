@@ -8,7 +8,7 @@ info:
     As reservas pertencem ao navegador que as criou. A API identifica o comprador pelo cookie
     `buyer` (httpOnly), criado na primeira chamada a `/bookings`. Reservas de outro comprador respondem 404.
 
-    Horários são sempre de São Paulo e cada reserva dura uma hora. Limite de escrita: 30 requisições por minuto por IP.
+    Horários são sempre de São Paulo e cada reserva dura 1h, 1h30 ou 2h, começando em hora cheia ou meia hora. Limite de escrita: 30 requisições por minuto por IP.
 servers:
   - url: /api
 tags:
@@ -58,8 +58,9 @@ paths:
     get:
       tags: [Quadras]
       summary: Horários de um dia
-      description: Aceita de hoje até 13 dias à frente.
+      description: Aceita de hoje até 13 dias à frente. Lista os inícios, de meia em meia hora, em que a duração pedida cabe.
       parameters:
+        - { name: duration, in: query, schema: { $ref: '#/components/schemas/Duration' } }
         - { name: date, in: query, required: true, schema: { type: string, format: date } }
       responses:
         '200':
@@ -70,12 +71,13 @@ paths:
                 type: object
                 properties:
                   date: { type: string, format: date }
+                  duration: { $ref: '#/components/schemas/Duration' }
                   slots:
                     type: array
                     items:
                       type: object
                       properties:
-                        hour: { type: integer, example: 19 }
+                        time: { type: string, example: '19:30' }
                         status: { type: string, enum: [free, taken, past] }
         '404': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
@@ -84,7 +86,7 @@ paths:
       tags: [Reservas]
       summary: Reserva um horário
       description: |
-        Guarda o horário por 15 minutos (`HOLD_MINUTES`) à espera do Pix. O preço vem do cadastro da quadra.
+        Guarda o horário por 15 minutos (`HOLD_MINUTES`) à espera do Pix. O preço vem do cadastro da quadra, proporcional à duração.
         Repetir a mesma chave com os mesmos dados devolve a reserva já criada. Se outra pessoa já tiver o
         horário, responde 409 com o código `slot_taken`.
       parameters:
@@ -95,11 +97,12 @@ paths:
           application/json:
             schema:
               type: object
-              required: [courtSlug, date, hour, customer]
+              required: [courtSlug, date, time, duration, customer]
               properties:
                 courtSlug: { type: string, example: society-coberta }
                 date: { type: string, format: date, example: '2027-01-02' }
-                hour: { type: integer, minimum: 0, maximum: 23, example: 19 }
+                time: { type: string, pattern: '^([01][0-9]|2[0-3]):(00|30)$', example: '19:30' }
+                duration: { $ref: '#/components/schemas/Duration' }
                 customer:
                   type: object
                   required: [name, email]
@@ -221,6 +224,7 @@ components:
           example: { error: { code: booking_closed, message: Esta reserva já foi encerrada. } }
   schemas:
     CourtKind: { type: string, enum: [society, futsal, campo, futevolei, beach-tenis] }
+    Duration: { type: integer, enum: [60, 90, 120], default: 60, description: Minutos }
     BookingStatus: { type: string, enum: [pending, paid, cancelled, expired] }
     Court:
       type: object
@@ -231,7 +235,7 @@ components:
         kind: { $ref: '#/components/schemas/CourtKind' }
         players: { type: string, description: Formação sugerida, example: 7 contra 7 }
         description: { type: string }
-        priceCents: { type: integer, example: 22000 }
+        priceCents: { type: integer, description: Preço de uma hora, example: 22000 }
         opensHour: { type: integer, example: 8 }
         closesHour: { type: integer, example: 23 }
     Booking:
@@ -240,6 +244,7 @@ components:
         id: { type: string, format: uuid }
         courtName: { type: string }
         startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
         amountCents: { type: integer, example: 22000 }
         customerName: { type: string }
         customerEmail: { type: string }
