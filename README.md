@@ -133,6 +133,10 @@ O Dependabot propõe atualizações uma vez por mês. No Compose, os contêinere
 - A tarefa que libera horários vencidos roda dentro da API. Com várias instâncias, eu a moveria para um processo próprio.
 - Reserva paga não pode ser cancelada, porque não há estorno.
 
+### Ideia que ficou de fora
+
+**Confirmação por WhatsApp.** Pensei em avisar a pessoa quando o pagamento fosse aprovado, mas a API oficial depende de aprovação da Meta, e quem avaliasse o projeto não conseguiria testar. Em um produto real, seria um dos próximos passos.
+
 ## API
 
 A referência completa está em `/api/docs` e em [api/openapi.yaml](api/openapi.yaml).
