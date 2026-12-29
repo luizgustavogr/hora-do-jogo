@@ -115,6 +115,16 @@ A documentação da gateway não descreve o formato das notificações nem uma a
 - **Valores em centavos**, como inteiros. A conversão para reais acontece só na chamada à gateway.
 - **Token protegido.** Fica no `.env`, não aparece em logs nem erros, e um hook de pre-commit bloqueia commits que o contenham.
 
+### CI e segurança
+
+A cada push na `main` e em cada pull request, o GitHub Actions roda:
+
+- **CI:** lint, tipos, testes e build. Depois sobe tudo no Docker, sem token, e executa `npm run security`, que ataca o sistema de fora: horário disputado por várias pessoas, reserva de outra pessoa, preço adulterado, arquivos do servidor e excesso de requisições.
+- **CodeQL:** procura falhas de segurança no código.
+- **Security:** procura vulnerabilidades conhecidas nas dependências. Roda também toda segunda-feira.
+
+O Dependabot propõe atualizações uma vez por mês. No Compose, os contêineres rodam só com os privilégios de que precisam, e a API roda sem root e com disco somente leitura.
+
 ### Limitações conhecidas
 
 - Cada reserva é de uma hora. Duas horas seguidas são duas reservas.
