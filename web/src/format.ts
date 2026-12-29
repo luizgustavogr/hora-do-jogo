@@ -24,6 +24,13 @@ export function formatSlot(startsAt: string, endsAt: string): string {
   return `${dayOf.format(start)}, ${formatRange(timeOf.format(start), timeOf.format(end))}`;
 }
 
+const shortDay = new Intl.DateTimeFormat('pt-BR', { timeZone, day: 'numeric', month: 'short' });
+
+export function dayAndMonth(iso: string) {
+  const parts = Object.fromEntries(shortDay.formatToParts(new Date(iso)).map((part) => [part.type, part.value]));
+  return { day: parts.day, month: parts.month?.replace('.', '') };
+}
+
 export function addMinutes(time: string, minutes: number): string {
   const [hour, minute] = time.split(':').map(Number) as [number, number];
   const total = hour * 60 + minute + minutes;

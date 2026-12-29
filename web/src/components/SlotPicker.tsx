@@ -15,8 +15,16 @@ interface Props {
   onTime: (time: string) => void;
 }
 
+const PERIODS = [
+  { label: 'Manhã', from: '00:00', to: '12:00' },
+  { label: 'Tarde', from: '12:00', to: '18:00' },
+  { label: 'Noite', from: '18:00', to: '24:00' },
+];
+
 export function SlotPicker(props: Props) {
   const { days, date, onDate, duration, onDuration, slots, error, onRetry, time, onTime } = props;
+  const upcoming = slots?.filter((slot) => slot.status !== 'past') ?? [];
+
   return (
     <section className="picker" aria-label="Dia e horário">
       <h2>Escolha o dia</h2>
@@ -52,22 +60,29 @@ export function SlotPicker(props: Props) {
       ) : slots.every((slot) => slot.status !== 'free') ? (
         <p>Nenhum horário livre com essa duração neste dia. Tente outro.</p>
       ) : (
-        <div className="hours" role="group" aria-label="Horário">
-          {slots
-            .filter((slot) => slot.status !== 'past')
-            .map((slot) => (
-              <button
-                key={slot.time}
-                type="button"
-                aria-pressed={slot.time === time}
-                aria-label={`${formatTime(slot.time)}${slot.status === 'taken' ? ' indisponível' : ''}`}
-                disabled={slot.status !== 'free'}
-                onClick={() => onTime(slot.time)}
-              >
-                {formatTime(slot.time)}
-              </button>
-            ))}
-        </div>
+        PERIODS.map((period) => {
+          const inPeriod = upcoming.filter((slot) => slot.time >= period.from && slot.time < period.to);
+          if (inPeriod.length === 0) return null;
+          return (
+            <div key={period.label} className="period">
+              <h3>{period.label}</h3>
+              <div className="hours" role="group" aria-label={period.label}>
+                {inPeriod.map((slot) => (
+                  <button
+                    key={slot.time}
+                    type="button"
+                    aria-pressed={slot.time === time}
+                    aria-label={`${formatTime(slot.time)}${slot.status === 'taken' ? ' indisponível' : ''}`}
+                    disabled={slot.status !== 'free'}
+                    onClick={() => onTime(slot.time)}
+                  >
+                    {formatTime(slot.time)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })
       )}
     </section>
   );

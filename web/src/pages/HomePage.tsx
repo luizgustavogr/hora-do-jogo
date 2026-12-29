@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type CourtKind } from '../api';
 import { ErrorBox, Loading } from '../components/Feedback';
+import { Hero } from '../components/Hero';
 import { Pitch } from '../components/Pitch';
 import { formatMoney, KIND_LABEL } from '../format';
 import { useLoad } from '../useLoad';
@@ -14,44 +15,50 @@ export function HomePage() {
 
   return (
     <>
-      <section className="intro">
-        <h1>Junte o time. A quadra a gente segura.</h1>
-        <p>Escolha o horário e pague com Pix. Ele fica guardado no seu nome enquanto o pagamento cai.</p>
+      <Hero />
+      <section id="quadras" className="container page">
+        <div className="page-title">
+          <h2>Onde vai ser o jogo?</h2>
+          <div className="filters" role="group" aria-label="Filtrar por tipo de quadra">
+            {FILTERS.map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {error ? (
+          <ErrorBox message={error.message} onRetry={retry} />
+        ) : !data ? (
+          <Loading />
+        ) : (
+          <ul className="courts">
+            {data.courts.map((court) => (
+              <li key={court.id}>
+                <Pitch kind={court.kind} players={court.players} />
+                <div>
+                  <h3>
+                    <Link to={`/quadras/${court.slug}`}>{court.name}</Link>
+                  </h3>
+                  <p>Sugestão: {court.players}</p>
+                  <p>
+                    Das {court.opensHour}h às {court.closesHour}h
+                  </p>
+                  <p className="price">
+                    <span>
+                      <strong>{formatMoney(court.priceCents)}</strong> por hora
+                    </span>
+                    <span className="go" aria-hidden="true">
+                      Ver horários
+                    </span>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-
-      <div className="filters" role="group" aria-label="Filtrar por tipo de quadra">
-        {FILTERS.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={kind === value} onClick={() => setKind(value)}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {error ? (
-        <ErrorBox message={error.message} onRetry={retry} />
-      ) : !data ? (
-        <Loading />
-      ) : (
-        <ul className="courts">
-          {data.courts.map((court) => (
-            <li key={court.id}>
-              <Pitch kind={court.kind} />
-              <div>
-                <h2>
-                  <Link to={`/quadras/${court.slug}`}>{court.name}</Link>
-                </h2>
-                <p>Sugestão: {court.players}</p>
-                <p>
-                  Das {court.opensHour}h às {court.closesHour}h
-                </p>
-                <p>
-                  <strong>{formatMoney(court.priceCents)}</strong> por hora
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
     </>
   );
 }

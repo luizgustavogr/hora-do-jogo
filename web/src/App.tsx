@@ -20,7 +20,7 @@ export function App() {
       <header className="site-header">
         <div className="container">
           <Link to="/" className="brand">
-            <img src="/icon.svg" alt="" width="30" height="30" />
+            <img src="/icon.svg" alt="" width="34" height="34" />
             {BRAND}
           </Link>
           <nav aria-label="Principal">
@@ -31,7 +31,7 @@ export function App() {
           </nav>
         </div>
       </header>
-      <main id="content" className="container">
+      <main id="content">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/quadras/:slug" element={<CourtPage key={pathname} />} />
@@ -40,7 +40,7 @@ export function App() {
           <Route
             path="*"
             element={
-              <section className="empty">
+              <section className="container page empty">
                 <h1>Bola fora</h1>
                 <p>Esta página não existe.</p>
                 <Link to="/">Ver as quadras</Link>
@@ -49,7 +49,12 @@ export function App() {
           />
         </Routes>
       </main>
-      <footer className="container site-footer">Projeto de demonstração. Nenhum pagamento é real.</footer>
+      <footer className="site-footer">
+        <div className="container">
+          <strong>{BRAND}</strong>
+          <span>Projeto de demonstração. Nenhum pagamento é real.</span>
+        </div>
+      </footer>
     </>
   );
 }
