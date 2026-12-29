@@ -1,16 +1,37 @@
+# Lint, types, tests and the real Docker images, on every pull request and on pushes to main.
+# No secrets: the tests fake the gateway and the Docker job runs without one.
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+
+# A newer push to the same branch cancels the run it makes obsolete.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       db:
         image: postgres:17-alpine
@@ -23,12 +44,36 @@ jobs:
           --health-interval 3s
           --health-retries 20
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The whole system in Docker, as in the README. Catches what the other jobs cannot see:
+  # Dockerfiles, nginx, migrations and container privileges.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Configure without a real gateway
+        run: |
+          sed -e 's|^GATEWAY_TOKEN=.*|GATEWAY_TOKEN=ci-placeholder|' \
+              -e 's|^GATEWAY_BASE_URL=.*|GATEWAY_BASE_URL=http://127.0.0.1:9|' .env.example > .env
+      - run: docker compose up -d --build --wait
+      - name: Site and API answer
+        run: |
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:8080/api/health
+      - name: Attacks are refused
+        run: npm run security
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color --tail 100

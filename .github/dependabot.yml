@@ -1,0 +1,32 @@
+# Monthly updates, grouped so they do not flood the repository. Majors come one by one,
+# since those may need code changes. Vulnerabilities do not wait: Security runs every week.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      npm:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/api, /web]
+    schedule: { interval: monthly }
+    groups:
+      docker:
+        patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    ignore:
+      # A new major cannot open data written by the previous one.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
